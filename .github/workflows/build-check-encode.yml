@@ -4,13 +4,7 @@ on:
   schedule:
     - cron: "0 17 * * *"   # UTC 17:00 = 北京 01:00
   push:
-    paths:
-      - "LunaTV-config.json"
-      - "aggregate.js"
-      - "build_variants.js"
-      - "lib/**"
-      - "CORSAPI/**"
-      - ".github/workflows/build-check-encode.yml"
+    branches: [main]
   workflow_dispatch:
     inputs:
       keyword:
