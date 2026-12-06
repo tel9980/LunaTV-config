@@ -386,11 +386,6 @@
       "api": "https://jkunzyapi.com/api.php/provide/vod",
       "detail": "https://jkunzyapi.com"
     },
-    "https://api.souavzyw.net/api.php/provide/vod": {
-      "name": "🔞souavZY",
-      "api": "https://api.souavzyw.net/api.php/provide/vod",
-      "detail": "https://api.souavzyw.net"
-    },
     "https://dadiapi.com/api.php/provide/vod": {
       "name": "大地资源网络",
       "api": "https://dadiapi.com/api.php/provide/vod",
@@ -425,6 +420,11 @@
       "name": "AV-淫水机资源",
       "api": "https://www.xrbsp.com/api/json.php",
       "detail": "https://www.xrbsp.com"
+    },
+    "https://api.souavzy.vip/api.php/provide/vod": {
+      "name": "AV-souav资源",
+      "api": "https://api.souavzy.vip/api.php/provide/vod",
+      "detail": "https://api.souavzy.vip"
     },
     "https://www.iqiyizyapi.com/api.php/provide/vod": {
       "name": "iqiyi资源",
@@ -461,6 +461,11 @@
       "api": "https://jyzyapi.com/api.php/provide/vod",
       "detail": "https://jyzyapi.com"
     },
+    "https://api.niuniuzy.me/api.php/provide/vod": {
+      "name": "TV-牛牛点播",
+      "api": "https://api.niuniuzy.me/api.php/provide/vod",
+      "detail": "https://api.niuniuzy.me"
+    },
     "https://sdzyapi.com/api.php/provide/vod": {
       "name": "TV-閃電资源",
       "api": "https://sdzyapi.com/api.php/provide/vod",
@@ -475,6 +480,11 @@
       "name": "TV-无尽资源",
       "api": "https://api.wujinapi.net/api.php/provide/vod",
       "detail": ""
+    },
+    "http://zuidazy.me/api.php/provide/vod": {
+      "name": "TV-最大点播",
+      "api": "http://zuidazy.me/api.php/provide/vod",
+      "detail": "http://zuidazy.me"
     },
     "https://api.ukuapi.com/api.php/provide/vod": {
       "name": "TV-U酷资源",
