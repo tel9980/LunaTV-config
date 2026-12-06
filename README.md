@@ -3,34 +3,56 @@ https://github.com/tel9980/LunaTV-config
 
 --- 
 
-## LunaTV配置
-订阅使用：复制下面链接  
+## 订阅地址
 
-👉 Base58编码订阅链接[精简版🎬源链接](https://raw.githubusercontent.com/tel9980/LunaTV-config/refs/heads/main/jin18.txt)    （推荐使用自己部署的代理）精简版禁18源
+| 用途 | 地址 | 内容 |
+|---|---|---|
+| **干净版（无 18+，推荐）** | `https://hy.663.de5.net/sfw` | 全部非成人源 |
+| 全量（含 18+） | `https://hy.663.de5.net/full` | 全部源（含成人） |
+| 明文 JSON（调试用） | `https://hy.663.de5.net/sfw.json` | 同上，未编码 |
+| 静态备份 | `https://raw.githubusercontent.com/tel9980/LunaTV-config/refs/heads/main/jin18.txt` | 干净版，Base58 |
 
-```bash
-https://api-escargot.kk218.com?format=2&source=jin18
+### ⚠️ 名字容易看反，认准 `/sfw`
+
+| 名字 | 含义 |
+|---|---|
+| `jin18` / `sfw` | **剔除** 18+ 源 |
+| `jingjian` / `full` | **全量**，含 18+ 源 |
+
+`jingjian` 里的「精简」指**字段精简**（去掉 `_comment` 等内部标记），**不是**过滤成人内容。
+历史上这两个名字误导过不少人，所以新增 `/sfw`、`/all` 两个更直白的别名。
+
+### 怎么用
+
+1. MoonTVPlus / LunaTV 后台 → 配置管理 → 配置订阅
+2. 粘贴 `https://hy.663.de5.net/sfw`（**不要**带 `?format=...&source=...`，短路径里没有 `&`，不会被输入框截断）
+3. 保存 → 后台自动拉取并解码（Base58）
+
+> 客户端拉取超时是 15 秒；本服务冷启动实测 0.4–1.6 秒，正常不会超时。
+
+## 自动化流程
+
+每天北京时间 01:00 由 GitHub Actions 跑一轮：
+
 ```
-```bash
-https://raw.githubusercontent.com/tel9980/LunaTV-config/refs/heads/main/jin18.txt
-```
-👉 Base58编码订阅链接[精简版🎬+🔞源链接](https://raw.githubusercontent.com/tel9980/LunaTV-config/refs/heads/main/jingjian.txt) （推荐使用自己部署的代理）精简版剔除无搜索结果和污染搜索结果源                             
-```bash
-https://api-escargot.kk218.com?format=2&source=jingjian
-```
-```bash
-https://raw.githubusercontent.com/tel9980/LunaTV-config/refs/heads/main/jingjian.txt
+5 个上游清单 → 合并去重 → 逐个探活（?ac=videolist 优先）
+   → 更新源池 sources-pool.json / 成人清单 adult.json
+   → 健康门禁检查 → 派生 jingjian/jin18/meta/白名单
+   → Base58 编码 → 健康报告 → 提交 → 部署 Cloudflare Pages
 ```
 
-👉 Base58编码订阅链接[完整版🎬+🔞源链接](https://raw.githubusercontent.com/tel9980/LunaTV-config/refs/heads/main/LunaTV-config.txt) （推荐使用自己部署的代理）                          
-```bash
-https://api-escargot.kk218.com?format=2&source=full
-```
-```bash
-https://raw.githubusercontent.com/tel9980/LunaTV-config/refs/heads/main/LunaTV-config.txt
-```
+**探活口径**：以客户端真实请求为准（先 `?ac=videolist`，失败再裸请求）；**返回空 `list` 视为不可用**。
+**抖动保护**：有历史成功记录的源，连续失败 3 次才从清单剔除；被剔除的源留在 `sources-pool.json` 里，恢复后自动回归。
+**健康门禁**：可用源数低于「上次的 80%」或「60 个」时，本轮**不写文件、不部署**，CI 直接失败并自动开 issue。
+**失败通知**：CI 失败会在这个仓库自动开（或评论）一个「🚨 定时构建失败」的 issue。
 
---- 
+## 部署备忘（踩过的坑）
+
+- 线上部署在 **`7362bcc9…` 账号**的 Pages 项目 `lunatv-config-api`，自定义域 `hy.663.de5.net`。`663.de5.net` 的 NS 是 `fonzie/megan`，属于这个账号，另一个账号（`fb907fe0…`）看不到它。
+- `hy` 必须是**橙云（proxied）CNAME**，指向 `lunatv-config-api-4mg.pages.dev`。
+  **别做成灰云**：灰云会解析到 `172.66.x.x`（Cloudflare Pages 专用段），国内基本连不上，客户端会报「拉取配置失败」。橙云解析到 `104.21.x` / `172.67.x` 才是可用的。
+- 数据（`jin18.json` 等）随 `_worker.js` 一起打进了 Pages 静态资产，worker 优先读同源文件，**不再依赖 `raw.githubusercontent.com`**；KV 只是兜底（TTL 6 小时）。
+- `?url=` 代理已收紧为白名单（`proxy-allowlist.json`，由清单里的采集站主机自动生成），不再是公开开放代理。
 
 # 🌐 CORSAPI（API 代理 & JSON 订阅器）
 
@@ -180,12 +202,12 @@ https://api.example.workers.dev/?format=1&source=full&prefix=https://my-proxy.co
 
 ## 📦 配置源对比
 
-| 配置源 | 资源数量 | 包含成人内容 | 适用场景 |
-| --- | --- | --- | --- |
-| **jin18** | 31个 | ❌ 否 | 家庭使用、轻量级应用 |
-| **jingjian** | 61个 | ✅ 是 | 个人使用、中等需求 |
-| **full** | 88个 | ✅ 是 | 完整功能、最大兼容性 |
+| 配置源 | 包含成人内容 | 说明 |
+| --- | --- | --- |
+| **jin18** / **sfw** | ❌ 否 | 剔除成人源 |
+| **jingjian** / **full** | ✅ 是 | 全量（含成人） |
 
+> 实时源数不写死，见 `https://hy.663.de5.net/health` 或仓库里的 `meta.json`。
 
 🧩 **前缀替换逻辑**  
 - 若 JSON 中的 `api` 字段已包含旧前缀（`?url=`），系统会自动去除旧前缀并替换为新的代理前缀。  
@@ -202,7 +224,7 @@ https://api.example.workers.dev/?format=1&source=full&prefix=https://my-proxy.co
 
 将 `\<你的域名\>` 替换为你的实际 Worker 地址：
 
-### 精简版（jin18）
+### 干净版（jin18 / sfw，无 18+）
 
 ```jsx
 # 原始 JSON
@@ -218,7 +240,7 @@ https://<你的域名>/?format=2&source=jin18
 https://<你的域名>/?format=3&source=jin18
 ```
 
-### 精简+成人版（jingjian）
+### 全量（jingjian / full，含 18+）
 
 ```jsx
 # 原始 JSON
@@ -234,7 +256,7 @@ https://<你的域名>/?format=2&source=jingjian
 https://<你的域名>/?format=3&source=jingjian
 ```
 
-### 完整版（full，默认）
+### 完整版（full，默认，等于全量）
 
 ```jsx
 # 原始 JSON

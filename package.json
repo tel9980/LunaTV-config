@@ -1,12 +1,23 @@
 {
   "name": "lunatv-base58",
-  "version": "1.0.0",
-  "description": "Convert LunaTV-config.json to Base58",
-  "main": "encode.js",
+  "version": "2.0.0",
+  "description": "LunaTV / MoonTV 配置订阅：多上游聚合、探活、Base58 编码与 Cloudflare Pages API",
+  "main": "aggregate.js",
   "scripts": {
-    "encode": "node encode.js"
+    "test": "node --test",
+    "aggregate": "node aggregate.js",
+    "variants": "node build_variants.js",
+    "encode": "node encode.js",
+    "check": "node check_api.js",
+    "readme": "node update_readme.js",
+    "build": "node build_variants.js && node encode.js && node check_api.js && node update_readme.js"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "dependencies": {
+    "axios": "^1.22.0",
     "bs58": "^5.0.0"
-  }
+  },
+  "license": "MIT"
 }

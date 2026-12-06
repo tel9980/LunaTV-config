@@ -1,124 +1,144 @@
-name: JSON Build, API Check & Encoding
+name: JSON Build, API Check, Encode & Deploy
 
 on:
   schedule:
-    - cron: "0 17 * * *"  # 每天 UTC 17:00 = 北京时间凌晨 1 点
+    - cron: "0 17 * * *"   # UTC 17:00 = 北京 01:00
   push:
     paths:
-      - 'LunaTV-config.json'
+      - "LunaTV-config.json"
+      - "aggregate.js"
+      - "build_variants.js"
+      - "lib/**"
+      - "CORSAPI/**"
+      - ".github/workflows/build-check-encode.yml"
   workflow_dispatch:
     inputs:
-      api_name:
-        description: '搜索关键字'
-        default: 你好
+      keyword:
+        description: "探活用的搜索关键字"
+        default: 斗罗大陆
 
-# 同一时间只跑一个实例，避免并发互相踩
+# 同一时间只跑一个实例
 concurrency:
   group: build-check-encode
   cancel-in-progress: false
 
 jobs:
-  build-check-encode:
+  build:
     runs-on: ubuntu-latest
-
     permissions:
       contents: write
+      issues: write
 
     steps:
-      # 1️⃣ 检出仓库
       - uses: actions/checkout@v4
 
-      # 2️⃣ 安装系统依赖 & Node.js
-      - name: Install dependencies
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install deps (bs58 固定 5.x，6.x 是 ESM-only)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y jq curl
-          curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-          sudo apt-get install -y nodejs
-          # bs58 固定 5.x：6.x 为 ESM-only，encode.js 用的是 require()
-          npm install bs58@5 axios
+          npm ci --no-audit --no-fund
 
-      # 3️⃣ 聚合上游最新源 + 探活剔除死源（结果写回 LunaTV-config.json）
-      - name: Aggregate latest sources from upstreams
-        run: node aggregate.js "${{ github.event.inputs.api_name || '斗罗大陆' }}"
+      # 先跑单测：把 norm/去重/成人过滤这些纯函数锁住，防止改动把清单打坏
+      - name: Unit tests
+        run: npm test
 
-      # 4️⃣ 生成 jingjian.json（剔除带 _comment 的条目）
-      - name: Generate jingjian.json (strip _comment)
-        run: |
-          jq '{
-            cache_time: .cache_time,
-            api_site: (
-              .api_site
-              | with_entries(select(.value._comment | not))
-            )
-          }' LunaTV-config.json > jingjian.json
+      # 聚合上游 + 探活 + 健康门禁（门禁触发时此步失败，不写文件）
+      - name: Aggregate upstreams (with health gate)
+        run: node aggregate.js "${{ github.event.inputs.keyword || '斗罗大陆' }}"
 
-      - name: Validate jingjian.json
-        run: jq empty jingjian.json
+      # 派生 jingjian / jin18 / meta / 代理白名单
+      - name: Build published variants
+        run: node build_variants.js
 
-      # 5️⃣ 生成 jin18.json（剔除 18+ 源）
-      - name: Generate jin18.json (strip adult resources)
-        run: |
-          jq '{
-            cache_time: .cache_time,
-            api_site: (
-              .api_site
-              | with_entries(select((.value.name | startswith("🔞") or startswith("AV-")) | not))
-            )
-          }' jingjian.json > jin18.json
+      - name: Encode to Base58
+        run: node encode.js
 
-      - name: Validate jin18.json
-        run: jq empty jin18.json
+      - name: Health report
+        run: node check_api.js "${{ github.event.inputs.keyword || '斗罗大陆' }}"
 
-      # 6️⃣ Base58 编码
-      - name: Encode JSON to Base58
-        run: |
-          cat > encode.js <<'EOF'
-          const fs = require('fs');
-          const bs58 = require('bs58');
-
-          const files = [
-            { input: 'LunaTV-config.json', output: 'LunaTV-config.txt' },
-            { input: 'jingjian.json', output: 'jingjian.txt' },
-            { input: 'jin18.json', output: 'jin18.txt' }
-          ];
-
-          files.forEach(file => {
-            if (!fs.existsSync(file.input)) return;
-            const data = fs.readFileSync(file.input);
-            const encoded = bs58.encode(Buffer.from(data));
-            fs.writeFileSync(file.output, encoded);
-          });
-          EOF
-
-          node encode.js
-
-      # 7️⃣ 探活并生成报告
-      - name: Run API check
-        run: |
-          API_NAME="${{ github.event.inputs.api_name || '你好' }}"
-          echo "检查 API: $API_NAME"
-          node check_api.js "$API_NAME"
-
-      # 8️⃣ 更新 README 状态表
-      - name: Update report
+      - name: Update README status block
         run: node update_readme.js
 
-      # 9️⃣ 提交并推送（[skip ci] 防止 push 触发自我循环）
-      - name: Commit and push all generated files
+      - name: Sanity check outputs
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          for f in LunaTV-config.json jingjian.json jin18.json meta.json proxy-allowlist.json; do
+            test -s "$f" || { echo "❌ $f 缺失或为空"; exit 1; }
+            case "$f" in *.json) jq empty "$f" || exit 1;; esac
+          done
+          J18=$(jq '.api_site | length' jin18.json)
+          JJ=$(jq '.api_site | length' jingjian.json)
+          echo "jin18=$J18 jingjian=$JJ"
+          test "$J18" -gt 0 || { echo "❌ jin18 为空"; exit 1; }
 
-          git add LunaTV-config.json LunaTV-config.txt jingjian.json jingjian.txt jin18.json jin18.txt report.md README.md
+      # 打包 Pages 产物：worker + 数据同源部署，worker 不再回源 GitHub
+      - name: Build Pages bundle
+        run: |
+          rm -rf dist && mkdir -p dist
+          cp CORSAPI/_worker.js dist/_worker.js
+          cp jin18.json jingjian.json LunaTV-config.json meta.json proxy-allowlist.json dist/
+          ls -l dist/
 
+      - name: Commit generated files
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add LunaTV-config.json LunaTV-config.txt jingjian.json jingjian.txt jin18.json jin18.txt \
+                  meta.json proxy-allowlist.json report.md report-stats.json report-history.json \
+                  sources-pool.json adult.json README.md
           if git diff --cached --quiet; then
             echo "⚠️ 没有文件变化可提交"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-
-          git commit -m "自动聚合上游源并更新 JSON、Base58 和健康报告 ($(date -d '+8 hour' +'%Y-%m-%d %H:%M:%S CST')) [skip ci]"
-
-          # 若运行期间远端有新提交，先 rebase 再推
+          git commit -m "自动聚合上游源并更新 JSON/Base58/健康报告 ($(date -d '+8 hour' +'%Y-%m-%d %H:%M:%S CST')) [skip ci]"
           git pull --rebase --autostash origin main || true
           git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # 部署到 Cloudflare Pages（数据随 worker 一起上）
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "⚠️ 未配置 CLOUDFLARE_API_TOKEN，跳过部署"
+            exit 0
+          fi
+          npx --yes wrangler@3 pages deploy dist \
+            --project-name=lunatv-config-api \
+            --branch=main \
+            --commit-dirty=true
+
+  # 失败时自动开 issue（已有同标题未关闭的则只加评论）
+  notify:
+    needs: build
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const title = '🚨 定时构建失败（聚合/探活/部署）'
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            const body = [
+              `工作流失败：${runUrl}`,
+              '',
+              '优先看这两步：',
+              '- `Aggregate upstreams (with health gate)` 失败 → 可用源低于门禁下限，多半是上游集体抖动或清单被打坏，**本轮没有写入任何文件**',
+              '- `Deploy to Cloudflare Pages` 失败 → 检查 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 两个 secret 是否失效',
+            ].join('\n')
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo, state: 'open', per_page: 50,
+            })
+            const exist = issues.data.find(i => i.title === title)
+            if (exist) {
+              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: exist.number, body })
+            } else {
+              await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body })
+            }

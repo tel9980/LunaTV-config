@@ -256,11 +256,6 @@
       "api": "https://jyzyapi.com/provide/vod",
       "detail": ""
     },
-    "https://xingba111.com/api.php/provide/vod": {
-      "name": "杏吧资源",
-      "api": "https://xingba111.com/api.php/provide/vod",
-      "detail": ""
-    },
     "https://www.iqiyizyapi.com/api.php/provide/vod": {
       "name": "iqiyi资源",
       "api": "https://www.iqiyizyapi.com/api.php/provide/vod",

@@ -1,131 +1,177 @@
-// 统一入口：兼容 Cloudflare Workers 和 Pages Functions
+// CORSAPI/_worker.js —— 配置订阅 API（Cloudflare Pages Functions / Workers 两用）
+//
+// 与旧版的差别：
+//  1. 数据优先读**同源静态资产**（部署时随 _worker.js 一起上传），不再默认回源 GitHub
+//  2. KV TTL 10 分钟 → 6 小时（数据每天只变一次）
+//  3. /health 返回真实元数据（源数、生成时间），不再只有一个 "OK"
+//  4. ?url= 从开放代理收紧为**白名单**（proxy-allowlist.json 内的主机），且只允许 GET/HEAD
+//  5. 短路径别名统一：/sfw /jin18 → 无 18+；/jingjian /full → 全量含 18+
+//  6. base58Encode 处理前导零字节与空串
 export default {
-  async fetch(request, env, ctx) {
-    // Pages Functions 中 KV 需要从 env 中获取
-    if (env && env.KV && typeof globalThis.KV === 'undefined') {
-      globalThis.KV = env.KV
+  async fetch(request, env) {
+    try {
+      return await handleRequest(request, env || {})
+    } catch (err) {
+      return errorResponse(err && err.message ? err.message : 'Internal Error', {}, 500)
     }
-    
-    return handleRequest(request)
-  }
+  },
 }
 
-// 常量配置（避免重复创建）
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
   'Access-Control-Max-Age': '86400',
 }
 
 const EXCLUDE_HEADERS = new Set([
-  'content-encoding', 'content-length', 'transfer-encoding',
-  'connection', 'keep-alive', 'set-cookie', 'set-cookie2'
+  'content-encoding', 'content-length', 'transfer-encoding', 'connection',
+  'keep-alive', 'set-cookie', 'set-cookie2',
 ])
 
-const JSON_SOURCES = {
-  'jin18': 'https://raw.githubusercontent.com/tel9980/LunaTV-config/refs/heads/main/jin18.json',
-  'jingjian': 'https://raw.githubusercontent.com/tel9980/LunaTV-config/refs/heads/main/jingjian.json',
-  'full': 'https://raw.githubusercontent.com/tel9980/LunaTV-config/refs/heads/main/LunaTV-config.json'
+// 源名 → 静态文件名
+const DATA_FILES = {
+  jin18: 'jin18.json',
+  jingjian: 'jingjian.json',
+  full: 'LunaTV-config.json',
 }
+
+// 别名：/sfw 与 /jin18 等价（无 18+），/all 与 /full 等价
+const ALIASES = {
+  sfw: 'jin18',
+  jin18: 'jin18',
+  jingjian: 'jingjian',
+  full: 'full',
+  all: 'full',
+}
+
+const RAW_BASE = 'https://raw.githubusercontent.com/tel9980/LunaTV-config/refs/heads/main/'
+const KV_TTL = 21600 // 6 小时
 
 const FORMAT_CONFIG = {
   '0': { proxy: false, base58: false },
-  'raw': { proxy: false, base58: false },
+  raw: { proxy: false, base58: false },
   '1': { proxy: true, base58: false },
-  'proxy': { proxy: true, base58: false },
+  proxy: { proxy: true, base58: false },
   '2': { proxy: false, base58: true },
-  'base58': { proxy: false, base58: true },
+  base58: { proxy: false, base58: true },
   '3': { proxy: true, base58: true },
-  'proxy-base58': { proxy: true, base58: true }
+  'proxy-base58': { proxy: true, base58: true },
 }
 
-// Base58 编码函数
+// ---------- base58 ----------
 const BASE58_ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
 function base58Encode(obj) {
-  const str = JSON.stringify(obj)
-  const bytes = new TextEncoder().encode(str)
-
+  const bytes = new TextEncoder().encode(JSON.stringify(obj))
+  if (bytes.length === 0) return ''
   let intVal = 0n
-  for (let b of bytes) {
-    intVal = (intVal << 8n) + BigInt(b)
-  }
-
+  for (const b of bytes) intVal = (intVal << 8n) + BigInt(b)
   let result = ''
   while (intVal > 0n) {
-    const mod = intVal % 58n
-    result = BASE58_ALPHABET[Number(mod)] + result
+    result = BASE58_ALPHABET[Number(intVal % 58n)] + result
     intVal = intVal / 58n
   }
-
-  for (let b of bytes) {
-    if (b === 0) result = BASE58_ALPHABET[0] + result
-    else break
+  // 前导零字节 → '1'
+  for (const b of bytes) {
+    if (b !== 0) break
+    result = BASE58_ALPHABET[0] + result
   }
-
   return result
 }
 
-// JSON api 字段前缀替换
+// ---------- api 字段前缀替换 ----------
 function addOrReplacePrefix(obj, newPrefix) {
   if (typeof obj !== 'object' || obj === null) return obj
-  if (Array.isArray(obj)) return obj.map(item => addOrReplacePrefix(item, newPrefix))
-  const newObj = {}
+  if (Array.isArray(obj)) return obj.map((item) => addOrReplacePrefix(item, newPrefix))
+  const out = {}
   for (const key in obj) {
     if (key === 'api' && typeof obj[key] === 'string') {
       let apiUrl = obj[key]
-      const urlIndex = apiUrl.indexOf('?url=')
-      if (urlIndex !== -1) apiUrl = apiUrl.slice(urlIndex + 5)
+      const idx = apiUrl.indexOf('?url=')
+      if (idx !== -1) apiUrl = apiUrl.slice(idx + 5)
       if (!apiUrl.startsWith(newPrefix)) apiUrl = newPrefix + apiUrl
-      newObj[key] = apiUrl
+      out[key] = apiUrl
     } else {
-      newObj[key] = addOrReplacePrefix(obj[key], newPrefix)
+      out[key] = addOrReplacePrefix(obj[key], newPrefix)
     }
   }
-  return newObj
+  return out
 }
 
-// ---------- 安全版：KV 缓存 ----------
-async function getCachedJSON(url) {
-  const kvAvailable = typeof KV !== 'undefined' && KV && typeof KV.get === 'function'
+// ---------- 静态资产 ----------
+async function asset(env, name) {
+  if (!env.ASSETS || typeof env.ASSETS.fetch !== 'function') return null
+  try {
+    const res = await env.ASSETS.fetch(new Request('https://assets.internal/' + name))
+    if (!res.ok) return null
+    return res
+  } catch (e) {
+    return null
+  }
+}
 
-  if (kvAvailable) {
-    const cacheKey = 'CACHE_' + url
-    const cached = await KV.get(cacheKey)
+async function assetJSON(env, name) {
+  const res = await asset(env, name)
+  if (!res) return null
+  try {
+    return await res.json()
+  } catch (e) {
+    return null
+  }
+}
+
+// ---------- 数据加载：静态资产 → KV → GitHub raw ----------
+async function loadData(source, env) {
+  const file = DATA_FILES[source] || DATA_FILES.full
+
+  const local = await assetJSON(env, file)
+  if (local && local.api_site) return { data: local, origin: 'assets' }
+
+  const KVNS = env.KV
+  if (KVNS && typeof KVNS.get === 'function') {
+    const key = 'CACHE_' + file
+    const cached = await KVNS.get(key)
     if (cached) {
       try {
-        return JSON.parse(cached)
+        return { data: JSON.parse(cached), origin: 'kv' }
       } catch (e) {
-        await KV.delete(cacheKey)
+        await KVNS.delete(key)
       }
     }
-    const res = await fetch(url)
-    if (!res.ok) throw new Error(`Fetch failed: ${res.status}`)
+    const res = await fetch(RAW_BASE + file, { cf: { cacheTtl: 300 } })
+    if (!res.ok) throw new Error('Fetch failed: ' + res.status)
     const data = await res.json()
-    await KV.put(cacheKey, JSON.stringify(data), { expirationTtl: 600 })   // 缓存十分钟
-    return data
-  } else {
-    const res = await fetch(url)
-    if (!res.ok) throw new Error(`Fetch failed: ${res.status}`)
-    return await res.json()
+    await KVNS.put(key, JSON.stringify(data), { expirationTtl: KV_TTL })
+    return { data, origin: 'github' }
   }
+
+  const res = await fetch(RAW_BASE + file, { cf: { cacheTtl: 300 } })
+  if (!res.ok) throw new Error('Fetch failed: ' + res.status)
+  return { data: await res.json(), origin: 'github' }
 }
 
-// ---------- 安全版：错误日志 ----------
-async function logError(type, info) {
-  // 保留错误输出，便于调试
-  console.error('[ERROR]', type, info)
-
-  // 禁止写入 KV
-  return
+// ---------- 代理白名单（模块内缓存） ----------
+let allowCache = { at: 0, hosts: null }
+async function allowedHosts(env) {
+  if (allowCache.hosts && Date.now() - allowCache.at < 600000) return allowCache.hosts
+  const j = await assetJSON(env, 'proxy-allowlist.json')
+  const hosts = new Set(Array.isArray(j && j.hosts) ? j.hosts : [])
+  allowCache = { at: Date.now(), hosts }
+  return hosts
+}
+function hostAllowed(host, hosts) {
+  const h = String(host || '').toLowerCase()
+  if (!h) return false
+  if (hosts.has(h)) return true
+  for (const x of hosts) {
+    if (h === x || h.endsWith('.' + x)) return true
+  }
+  return false
 }
 
-// ---------- 主逻辑 ----------
-async function handleRequest(request) {
-  // 快速处理 OPTIONS 请求
-  if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: CORS_HEADERS })
-  }
+// ---------- 主入口 ----------
+async function handleRequest(request, env) {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_HEADERS })
 
   const reqUrl = new URL(request.url)
   const pathname = reqUrl.pathname
@@ -133,242 +179,189 @@ async function handleRequest(request) {
   const formatParam = reqUrl.searchParams.get('format')
   const prefixParam = reqUrl.searchParams.get('prefix')
   const sourceParam = reqUrl.searchParams.get('source')
+  const origin = reqUrl.origin
+  const defaultPrefix = origin + '/?url='
 
-  const currentOrigin = reqUrl.origin
-  const defaultPrefix = currentOrigin + '/?url='
+  if (pathname === '/health' || pathname === '/healthz') return handleHealth(env)
 
-  // 🩺 健康检查（最常见的性能检查，提前处理）
-  if (pathname === '/health') {
-    return new Response('OK', { status: 200, headers: CORS_HEADERS })
-  }
+  if (targetUrlParam) return handleProxy(request, targetUrlParam, origin, env)
 
-  // 通用代理请求处理
-  if (targetUrlParam) {
-    return handleProxyRequest(request, targetUrlParam, currentOrigin)
-  }
-
-  // JSON 格式输出处理
   if (formatParam !== null) {
-    return handleFormatRequest(formatParam, sourceParam, prefixParam, defaultPrefix)
+    return handleFormat(formatParam, sourceParam, prefixParam, defaultPrefix, env)
   }
 
-  // 短路径别名：/jin18、/jingjian、/full 返回 base58；加 .json 后缀返回明文 JSON
-  // 目的：给订阅框提供不含 & 的短地址，避免粘贴时被截断
-  const aliasMatch = pathname.replace(/^\/+|\/+$/g, '').toLowerCase()
-    .match(/^(jin18|jingjian|full)(?:\.(txt|json))?$/)
-  if (aliasMatch) {
-    const isJson = aliasMatch[2] === 'json'
-    return handleFormatRequest(isJson ? '0' : '2', aliasMatch[1], prefixParam, defaultPrefix)
+  // 短路径别名：/sfw /jin18 /jingjian /full /all，可加 .txt（base58）或 .json（明文）
+  const m = pathname.replace(/^\/+|\/+$/g, '').toLowerCase().match(/^(sfw|jin18|jingjian|full|all)(?:\.(txt|json))?$/)
+  if (m) {
+    const source = ALIASES[m[1]]
+    const asJson = m[2] === 'json'
+    return handleFormat(asJson ? '0' : '2', source, prefixParam, defaultPrefix, env)
   }
 
-  // 返回首页文档
-  return handleHomePage(currentOrigin, defaultPrefix)
+  // 直接要静态文件（浏览器/客户端调试用）
+  const direct = pathname.replace(/^\/+/, '')
+  if (/^(meta|proxy-allowlist)\.json$/.test(direct)) {
+    const res = await asset(env, direct)
+    if (res) return new Response(res.body, { status: 200, headers: { 'Content-Type': 'application/json;charset=UTF-8', ...CORS_HEADERS } })
+  }
+
+  if (pathname === '/') return handleHomePage(origin, env, defaultPrefix)
+
+  // 其它路径优先当作静态资产（如 README 截图），否则 404
+  const fallback = await asset(env, direct)
+  if (fallback) return fallback
+  return errorResponse('Not Found', { path: pathname }, 404)
 }
 
-// ---------- 代理请求处理子模块 ----------
-async function handleProxyRequest(request, targetUrlParam, currentOrigin) {
-  // 🚨 防止递归调用自身
-  if (targetUrlParam.startsWith(currentOrigin)) {
-    return errorResponse('Loop detected: self-fetch blocked', { url: targetUrlParam }, 400)
-  }
-
-  // 🚨 防止无效 URL
-  if (!/^https?:\/\//i.test(targetUrlParam)) {
-    return errorResponse('Invalid target URL', { url: targetUrlParam }, 400)
-  }
-
-  let fullTargetUrl = targetUrlParam
-  const urlMatch = request.url.match(/[?&]url=([^&]+(?:&.*)?)/)
-  if (urlMatch) fullTargetUrl = decodeURIComponent(urlMatch[1])
-
-  let targetURL
-  try {
-    targetURL = new URL(fullTargetUrl)
-  } catch {
-    await logError('proxy', { message: 'Invalid URL', url: fullTargetUrl })
-    return errorResponse('Invalid URL', { url: fullTargetUrl }, 400)
-  }
-
-  try {
-    const proxyRequest = new Request(targetURL.toString(), {
-      method: request.method,
-      headers: request.headers,
-      body: request.method !== 'GET' && request.method !== 'HEAD'
-        ? await request.arrayBuffer()
-        : undefined,
-    })
-
-    const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), 9000)
-    const response = await fetch(proxyRequest, { signal: controller.signal })
-    clearTimeout(timeoutId)
-
-    const responseHeaders = new Headers(CORS_HEADERS)
-    for (const [key, value] of response.headers) {
-      if (!EXCLUDE_HEADERS.has(key.toLowerCase())) {
-        responseHeaders.set(key, value)
-      }
+// ---------- /health ----------
+async function handleHealth(env) {
+  let meta = await assetJSON(env, 'meta.json')
+  if (!meta) {
+    const { data, origin } = await loadData('jingjian', env).catch(() => ({ data: null, origin: 'none' }))
+    meta = {
+      generatedAt: null,
+      counts: data ? { jingjian: Object.keys(data.api_site || {}).length } : {},
+      dataOrigin: origin,
     }
-
-    return new Response(response.body, {
-      status: response.status,
-      statusText: response.statusText,
-      headers: responseHeaders
-    })
-  } catch (err) {
-    await logError('proxy', { message: err.message || '代理请求失败', url: fullTargetUrl })
-    return errorResponse('Proxy Error', {
-      message: err.message || '代理请求失败',
-      target: fullTargetUrl,
-      timestamp: new Date().toISOString()
-    }, 502)
   }
-}
-
-// ---------- JSON 格式输出处理子模块 ----------
-async function handleFormatRequest(formatParam, sourceParam, prefixParam, defaultPrefix) {
-  try {
-    const config = FORMAT_CONFIG[formatParam]
-    if (!config) {
-      return errorResponse('Invalid format parameter', { format: formatParam }, 400)
-    }
-
-    const selectedSource = JSON_SOURCES[sourceParam] || JSON_SOURCES['full']
-    const data = await getCachedJSON(selectedSource)
-    
-    const newData = config.proxy
-      ? addOrReplacePrefix(data, prefixParam || defaultPrefix)
-      : data
-
-    if (config.base58) {
-      const encoded = base58Encode(newData)
-      return new Response(encoded, {
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8', ...CORS_HEADERS },
-      })
-    } else {
-      return new Response(JSON.stringify(newData), {
-        headers: { 'Content-Type': 'application/json;charset=UTF-8', ...CORS_HEADERS },
-      })
-    }
-  } catch (err) {
-    await logError('json', { message: err.message })
-    return errorResponse(err.message, {}, 500)
+  const body = {
+    ok: true,
+    service: 'lunatv-config-api',
+    ...meta,
+    checkedAt: new Date().toISOString(),
   }
-}
-
-// ---------- 首页文档处理 ----------
-async function handleHomePage(currentOrigin, defaultPrefix) {
-  const html = `<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>API 中转代理服务</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; line-height: 1.6; }
-    h1 { color: #333; }
-    h2 { color: #555; margin-top: 30px; }
-    code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-size: 14px; }
-    pre { background: #f4f4f4; padding: 15px; border-radius: 5px; overflow-x: auto; }
-    .example { background: #e8f5e9; padding: 15px; border-left: 4px solid #4caf50; margin: 20px 0; }
-    .section { background: #f9f9f9; padding: 15px; border-radius: 5px; margin: 15px 0; }
-    table { width: 100%; border-collapse: collapse; margin: 15px 0; }
-    table td { padding: 8px; border: 1px solid #ddd; }
-    table td:first-child { background: #f5f5f5; font-weight: bold; width: 30%; }
-  </style>
-</head>
-<body>
-  <h1>🔄 API 中转代理服务</h1>
-  <p>通用 API 中转代理，用于访问被墙或限制的接口。</p>
-  
-  <h2>使用方法</h2>
-  <p>中转任意 API：在请求 URL 后添加 <code>?url=目标地址</code> 参数</p>
-  <pre>${defaultPrefix}<示例API地址></pre>
-  
-  <h2>配置订阅参数说明</h2>
-  <div class="section">
-    <table>
-      <tr>
-        <td>format</td>
-        <td><code>0</code> 或 <code>raw</code> = 原始 JSON<br>
-            <code>1</code> 或 <code>proxy</code> = 添加代理前缀<br>
-            <code>2</code> 或 <code>base58</code> = 原始 Base58 编码<br>
-            <code>3</code> 或 <code>proxy-base58</code> = 代理 Base58 编码</td>
-      </tr>
-      <tr>
-        <td>source</td>
-        <td><code>jin18</code> = 精简版<br>
-            <code>jingjian</code> = 精简版+成人<br>
-            <code>full</code> = 完整版（默认）</td>
-      </tr>
-      <tr>
-        <td>prefix</td>
-        <td>自定义代理前缀（仅在 format=1 或 3 时生效）</td>
-      </tr>
-    </table>
-  </div>
-  
-  <h2>配置订阅链接示例</h2>
-    
-  <div class="section">
-    <h3>📦 精简版（jin18）</h3>
-    <p>原始 JSON：<br><code class="copyable">${currentOrigin}?format=0&source=jin18</code> <button class="copy-btn">复制</button></p>
-    <p>中转代理 JSON：<br><code class="copyable">${currentOrigin}?format=1&source=jin18</code> <button class="copy-btn">复制</button></p>
-    <p>原始 Base58：<br><code class="copyable">${currentOrigin}?format=2&source=jin18</code> <button class="copy-btn">复制</button></p>
-    <p>中转 Base58：<br><code class="copyable">${currentOrigin}?format=3&source=jin18</code> <button class="copy-btn">复制</button></p>
-  </div>
-  
-  <div class="section">
-    <h3>📦 精简版+成人（jingjian）</h3>
-    <p>原始 JSON：<br><code class="copyable">${currentOrigin}?format=0&source=jingjian</code> <button class="copy-btn">复制</button></p>
-    <p>中转代理 JSON：<br><code class="copyable">${currentOrigin}?format=1&source=jingjian</code> <button class="copy-btn">复制</button></p>
-    <p>原始 Base58：<br><code class="copyable">${currentOrigin}?format=2&source=jingjian</code> <button class="copy-btn">复制</button></p>
-    <p>中转 Base58：<br><code class="copyable">${currentOrigin}?format=3&source=jingjian</code> <button class="copy-btn">复制</button></p>
-  </div>
-  
-  <div class="section">
-    <h3>📦 完整版（full，默认）</h3>
-    <p>原始 JSON：<br><code class="copyable">${currentOrigin}?format=0&source=full</code> <button class="copy-btn">复制</button></p>
-    <p>中转代理 JSON：<br><code class="copyable">${currentOrigin}?format=1&source=full</code> <button class="copy-btn">复制</button></p>
-    <p>原始 Base58：<br><code class="copyable">${currentOrigin}?format=2&source=full</code> <button class="copy-btn">复制</button></p>
-    <p>中转 Base58：<br><code class="copyable">${currentOrigin}?format=3&source=full</code> <button class="copy-btn">复制</button></p>
-  </div>
-  
-  <h2>支持的功能</h2>
-  <ul>
-    <li>✅ 支持 GET、POST、PUT、DELETE 等所有 HTTP 方法</li>
-    <li>✅ 自动转发请求头和请求体</li>
-    <li>✅ 保留原始响应头（除敏感信息）</li>
-    <li>✅ 完整的 CORS 支持</li>
-    <li>✅ 超时保护（9 秒）</li>
-    <li>✅ 支持多种配置源切换</li>
-    <li>✅ 支持 Base58 编码输出</li>
-  </ul>
-  
-  <script>
-    document.querySelectorAll('.copy-btn').forEach((btn, idx) => {
-      btn.addEventListener('click', () => {
-        const text = document.querySelectorAll('.copyable')[idx].innerText;
-        navigator.clipboard.writeText(text).then(() => {
-          btn.innerText = '已复制！';
-          setTimeout(() => (btn.innerText = '复制'), 1500);
-        });
-      });
-    });
-  </script>
-</body>
-</html>`
-
-  return new Response(html, { 
-    status: 200, 
-    headers: { 'Content-Type': 'text/html; charset=utf-8', ...CORS_HEADERS } 
+  return new Response(JSON.stringify(body, null, 2), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json;charset=UTF-8', 'Cache-Control': 'no-store', ...CORS_HEADERS },
   })
 }
 
-// ---------- 统一错误响应处理 ----------
+// ---------- 代理（白名单） ----------
+async function handleProxy(request, targetUrlParam, origin, env) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return errorResponse('Method not allowed for proxy', { method: request.method }, 405)
+  }
+  if (targetUrlParam.startsWith(origin)) return errorResponse('Loop detected', { url: targetUrlParam }, 400)
+  if (!/^https?:\/\//i.test(targetUrlParam)) return errorResponse('Invalid target URL', { url: targetUrlParam }, 400)
+
+  const raw = request.url.match(/[?&]url=([^&]+(?:&.*)?)/)
+  const full = raw ? decodeURIComponent(raw[1]) : targetUrlParam
+
+  let target
+  try {
+    target = new URL(full)
+  } catch (e) {
+    return errorResponse('Invalid URL', { url: full }, 400)
+  }
+
+  const hosts = await allowedHosts(env)
+  if (hosts.size && !hostAllowed(target.hostname, hosts)) {
+    return errorResponse('Host not in allowlist', {
+      host: target.hostname,
+      hint: '本服务只代理清单内已知采集站的接口，不再提供通用开放代理',
+    }, 403)
+  }
+
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 9000)
+  try {
+    const res = await fetch(target.toString(), {
+      method: request.method,
+      headers: { 'User-Agent': 'lunatv-config-api/2.0', Accept: '*/*' },
+      signal: controller.signal,
+      redirect: 'follow',
+    })
+    const headers = new Headers(CORS_HEADERS)
+    for (const [k, v] of res.headers) if (!EXCLUDE_HEADERS.has(k.toLowerCase())) headers.set(k, v)
+    return new Response(res.body, { status: res.status, headers })
+  } catch (err) {
+    return errorResponse('Proxy Error', { message: err.message || '代理请求失败', target: full }, 502)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+// ---------- 订阅输出 ----------
+async function handleFormat(formatParam, sourceParam, prefixParam, defaultPrefix, env) {
+  const config = FORMAT_CONFIG[String(formatParam)]
+  if (!config) return errorResponse('Invalid format parameter', { format: formatParam, valid: Object.keys(FORMAT_CONFIG) }, 400)
+
+  const source = ALIASES[String(sourceParam || '').toLowerCase()] || 'full'
+  let loaded
+  try {
+    loaded = await loadData(source, env)
+  } catch (err) {
+    return errorResponse('Data unavailable', { source, message: err.message }, 502)
+  }
+
+  const data = config.proxy ? addOrReplacePrefix(loaded.data, prefixParam || defaultPrefix) : loaded.data
+  const cacheHeaders = { 'Cache-Control': 'public, max-age=300, s-maxage=1800', 'X-Data-Origin': loaded.origin }
+
+  if (config.base58) {
+    return new Response(base58Encode(data), {
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8', ...cacheHeaders, ...CORS_HEADERS },
+    })
+  }
+  return new Response(JSON.stringify(data), {
+    headers: { 'Content-Type': 'application/json;charset=UTF-8', ...cacheHeaders, ...CORS_HEADERS },
+  })
+}
+
+// ---------- 首页 ----------
+async function handleHomePage(origin, env, defaultPrefix) {
+  const meta = (await assetJSON(env, 'meta.json')) || {}
+  const c = meta.counts || {}
+  const html = `<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LunaTV 配置订阅 API</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;max-width:820px;margin:40px auto;padding:0 20px;line-height:1.7;color:#222}
+h1{font-size:24px}h2{font-size:17px;margin-top:28px;border-left:4px solid #4c8bf5;padding-left:10px}
+code{background:#f2f4f7;padding:2px 6px;border-radius:4px;font-size:13px;word-break:break-all}
+pre{background:#f2f4f7;padding:12px;border-radius:6px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+td,th{border:1px solid #e3e6ea;padding:8px;text-align:left}
+th{background:#f7f8fa}
+.note{background:#fff8e6;border-left:4px solid #f0b429;padding:10px 14px;margin:16px 0;font-size:13px}
+</style></head><body>
+<h1>LunaTV 配置订阅 API</h1>
+<p>源数：干净版 <b>${c.jin18 ?? '-'}</b> ｜ 全量 <b>${c.jingjian ?? '-'}</b> ｜ 生成时间：${meta.generatedAtCST || '-'}</p>
+
+<h2>订阅地址（贴进「配置订阅」框）</h2>
+<table>
+<tr><th>用途</th><th>地址</th></tr>
+<tr><td><b>干净版（无 18+，推荐）</b></td><td><code>${origin}/sfw</code></td></tr>
+<tr><td>全量（含 18+）</td><td><code>${origin}/full</code></td></tr>
+<tr><td>明文 JSON（调试）</td><td><code>${origin}/sfw.json</code></td></tr>
+</table>
+
+<h2>参数</h2>
+<table>
+<tr><th>参数</th><th>取值</th></tr>
+<tr><td>format</td><td><code>0</code>/<code>raw</code> 明文 JSON ｜ <code>1</code>/<code>proxy</code> 加代理前缀 ｜ <code>2</code>/<code>base58</code> Base58（默认） ｜ <code>3</code>/<code>proxy-base58</code> 两者都做</td></tr>
+<tr><td>source</td><td><code>jin18</code>/<code>sfw</code> 无 18+（${c.jin18 ?? '-'} 源） ｜ <code>jingjian</code> 全量（${c.jingjian ?? '-'} 源） ｜ <code>full</code> 全量（默认）</td></tr>
+<tr><td>prefix</td><td>自定义代理前缀，仅 format=1/3 生效</td></tr>
+</table>
+
+<h2>其它</h2>
+<ul>
+<li><code>${origin}/health</code>：源数、生成时间、数据来源</li>
+<li><code>${origin}/meta.json</code>：元数据</li>
+<li><code>?url=</code>：仅代理清单内的采集站主机（白名单），不再提供通用开放代理</li>
+</ul>
+
+<div class="note">
+18+ 内容按显式清单剔除，清单维护在仓库的 <code>adult.json</code>。<br>
+干净版与全量版差异 = 成人源数量。如果你发现干净版里有明显不该出现的源，去仓库开 issue。
+</div>
+</body></html>`
+  return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', ...CORS_HEADERS } })
+}
+
 function errorResponse(error, data = {}, status = 400) {
   return new Response(JSON.stringify({ error, ...data }), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS }
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS },
   })
 }
