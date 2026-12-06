@@ -2,7 +2,7 @@ name: JSON Build, API Check & Encoding
 
 on:
   schedule:
-    - cron: "0 17 * * *"  # 每天北京时间凌晨1点运行 (UTC 17点)
+    - cron: "0 17 * * *"  # 每天 UTC 17:00 = 北京时间凌晨 1 点
   push:
     paths:
       - 'LunaTV-config.json'
@@ -12,12 +12,17 @@ on:
         description: '搜索关键字'
         default: 你好
 
+# 同一时间只跑一个实例，避免并发互相踩
+concurrency:
+  group: build-check-encode
+  cancel-in-progress: false
+
 jobs:
   build-check-encode:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: write  # 允许推送
+      contents: write
 
     steps:
       # 1️⃣ 检出仓库
@@ -30,9 +35,13 @@ jobs:
           sudo apt-get install -y jq curl
           curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
           sudo apt-get install -y nodejs
-          npm install bs58 axios
+          npm install bs58
 
-      # 3️⃣ JSON 处理：生成 jingjian.json
+      # 3️⃣ 聚合上游最新源 + 探活剔除死源（结果写回 LunaTV-config.json）
+      - name: Aggregate latest sources from upstreams
+        run: node aggregate.js "${{ github.event.inputs.api_name || '斗罗大陆' }}"
+
+      # 4️⃣ 生成 jingjian.json（剔除带 _comment 的条目）
       - name: Generate jingjian.json (strip _comment)
         run: |
           jq '{
@@ -46,21 +55,21 @@ jobs:
       - name: Validate jingjian.json
         run: jq empty jingjian.json
 
-      # 4️⃣ JSON 处理：生成 jin18.json（去掉 adult）
+      # 5️⃣ 生成 jin18.json（剔除 18+ 源）
       - name: Generate jin18.json (strip adult resources)
         run: |
           jq '{
             cache_time: .cache_time,
             api_site: (
               .api_site
-              | with_entries(select(.value.name | startswith("🔞") | not))
+              | with_entries(select((.value.name | startswith("🔞") or startswith("AV-")) | not))
             )
           }' jingjian.json > jin18.json
 
       - name: Validate jin18.json
         run: jq empty jin18.json
 
-      # 5️⃣ Base58 编码
+      # 6️⃣ Base58 编码
       - name: Encode JSON to Base58
         run: |
           cat > encode.js <<'EOF'
@@ -83,41 +92,32 @@ jobs:
 
           node encode.js
 
-      # 6️⃣ 运行 API 检查脚本
+      # 7️⃣ 探活并生成报告
       - name: Run API check
         run: |
           API_NAME="${{ github.event.inputs.api_name || '你好' }}"
           echo "检查 API: $API_NAME"
           node check_api.js "$API_NAME"
 
-      # 7️⃣ 更新 README 或报告
+      # 8️⃣ 更新 README 状态表
       - name: Update report
         run: node update_readme.js
 
-      # 8️⃣ 提交并推送所有生成文件（优化版）
+      # 9️⃣ 提交并推送（[skip ci] 防止 push 触发自我循环）
       - name: Commit and push all generated files
         run: |
-          # 配置 Git
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          
-          # 拉取远程 main 分支，避免冲突
-          git fetch origin main
-          git reset --soft origin/main
 
-          # 添加所有生成文件
-          git add jingjian.json jin18.json LunaTV-config.txt jingjian.txt jin18.txt report.md README.md
+          git add LunaTV-config.json LunaTV-config.txt jingjian.json jingjian.txt jin18.json jin18.txt report.md README.md
 
-          # 提交更新，如果没有变化则输出提示
-          git commit -m "自动更新 JSON、Base58 和 API 报告 ($(date -d '+8 hour' +'%Y-%m-%d %H:%M:%S CST'))" || echo "⚠️ 没有文件变化可提交"
+          if git diff --cached --quiet; then
+            echo "⚠️ 没有文件变化可提交"
+            exit 0
+          fi
 
-          # 推送到远程 main
+          git commit -m "自动聚合上游源并更新 JSON、Base58 和健康报告 ($(date -d '+8 hour' +'%Y-%m-%d %H:%M:%S CST')) [skip ci]"
+
+          # 若运行期间远端有新提交，先 rebase 再推
+          git pull --rebase --autostash origin main || true
           git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:main
-
-      - name: Delete workflow runs
-      # 删除工作流记录/只保留1天记录
-        uses: Mattraks/delete-workflow-runs@main
-        with:
-          retain_days: 0
-          keep_minimum_runs: 5
-
