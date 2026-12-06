@@ -152,6 +152,15 @@ async function handleRequest(request) {
     return handleFormatRequest(formatParam, sourceParam, prefixParam, defaultPrefix)
   }
 
+  // 短路径别名：/jin18、/jingjian、/full 返回 base58；加 .json 后缀返回明文 JSON
+  // 目的：给订阅框提供不含 & 的短地址，避免粘贴时被截断
+  const aliasMatch = pathname.replace(/^\/+|\/+$/g, '').toLowerCase()
+    .match(/^(jin18|jingjian|full)(?:\.(txt|json))?$/)
+  if (aliasMatch) {
+    const isJson = aliasMatch[2] === 'json'
+    return handleFormatRequest(isJson ? '0' : '2', aliasMatch[1], prefixParam, defaultPrefix)
+  }
+
   // 返回首页文档
   return handleHomePage(currentOrigin, defaultPrefix)
 }
