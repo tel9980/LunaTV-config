@@ -35,7 +35,8 @@ jobs:
           sudo apt-get install -y jq curl
           curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
           sudo apt-get install -y nodejs
-          npm install bs58
+          # bs58 固定 5.x：6.x 为 ESM-only，encode.js 用的是 require()
+          npm install bs58@5 axios
 
       # 3️⃣ 聚合上游最新源 + 探活剔除死源（结果写回 LunaTV-config.json）
       - name: Aggregate latest sources from upstreams
