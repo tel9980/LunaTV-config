@@ -45,6 +45,43 @@ const ALIASES = {
   all: 'full',
 }
 
+// 拼写容错：客户端里手打地址少一个字母太常见了，别让人对着 404 发懵
+const ALIAS_FIXES = {
+  swf: 'sfw', saf: 'sfw', sef: 'sfw', sf: 'sfw', sw: 'sfw',
+  jing: 'jingjian', jingjing: 'jingjian', jingjianx: 'jingjian', jingjiann: 'jingjian',
+  jin: 'jin18', jin8: 'jin18', jin1: 'jin18', jin188: 'jin18',
+  fll: 'full', ful: 'full', fu: 'full',
+  al: 'all', aal: 'all', alll: 'all',
+}
+
+function editDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return 2
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    }
+    prev = cur
+  }
+  return prev[b.length]
+}
+
+function resolveAlias(name) {
+  if (!name) return null
+  if (ALIASES[name]) return { canonical: name, source: ALIASES[name], exact: true }
+  if (ALIAS_FIXES[name]) return { canonical: ALIAS_FIXES[name], source: ALIASES[ALIAS_FIXES[name]], exact: false }
+  if (name.length >= 3 && name.length <= 12) {
+    let best = null, bestD = 2
+    for (const k of Object.keys(ALIASES)) {
+      const d = editDistance(name, k)
+      if (d < bestD) { bestD = d; best = k }
+    }
+    if (best && bestD <= 1) return { canonical: best, source: ALIASES[best], exact: false }
+  }
+  return null
+}
+
 const RAW_BASE = 'https://raw.githubusercontent.com/tel9980/LunaTV-config/refs/heads/main/'
 const KV_TTL = 21600 // 6 小时
 
@@ -191,11 +228,19 @@ async function handleRequest(request, env) {
   }
 
   // 短路径别名：/sfw /jin18 /jingjian /full /all，可加 .txt（base58）或 .json（明文）
-  const m = pathname.replace(/^\/+|\/+$/g, '').toLowerCase().match(/^(sfw|jin18|jingjian|full|all)(?:\.(txt|json))?$/)
-  if (m) {
-    const source = ALIASES[m[1]]
-    const asJson = m[2] === 'json'
-    return handleFormat(asJson ? '0' : '2', source, prefixParam, defaultPrefix, env)
+  // 少打/多打一个字母也会被纠正（X-Alias-From 头里注明原始写法）
+  const short = pathname.replace(/^\/+|\/+$/g, '').toLowerCase().match(/^([a-z0-9_-]{2,12})(?:\.(txt|json))?$/)
+  if (short) {
+    const hit = resolveAlias(short[1])
+    if (hit) {
+      const asJson = short[2] === 'json'
+      const res = await handleFormat(asJson ? '0' : '2', hit.source, prefixParam, defaultPrefix, env)
+      if (hit.exact) return res
+      const headers = new Headers(res.headers)
+      headers.set('X-Alias-From', short[1])
+      headers.set('X-Alias-To', hit.canonical)
+      return new Response(res.body, { status: res.status, headers })
+    }
   }
 
   // 直接要静态文件（浏览器/客户端调试用）
