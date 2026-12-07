@@ -36,11 +36,15 @@ jobs:
       - name: Aggregate live sources (with health gate)
         run: node aggregate_live.js
 
+      # README 的直播小节用标记位包着，这里把本次快照刷进去，数字不会随着周更过期
+      - name: Sync README live snapshot
+        run: node update_readme_live.js
+
       - name: Commit live playlists
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add live.m3u live.txt live-meta.json
+          git add live.m3u live.txt live-meta.json README.md
           if git diff --cached --quiet; then
             echo "⚠️ 没有文件变化可提交"
             exit 0

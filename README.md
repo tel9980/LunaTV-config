@@ -11,7 +11,7 @@ https://github.com/tel9980/LunaTV-config
 | 全量（含 18+） | `https://hy.663.de5.net/full` | 全部源（含成人） |
 | 明文 JSON（调试用） | `https://hy.663.de5.net/sfw.json` | 同上，未编码 |
 | 静态备份 | `https://raw.githubusercontent.com/tel9980/LunaTV-config/refs/heads/main/jin18.txt` | 干净版，Base58 |
-| 直播源 | `https://hy.663.de5.net/live.m3u` | IPTV 播放列表，约 2200 个频道 |
+| 直播源 | `https://hy.663.de5.net/live.m3u` | IPTV 播放列表（见下方直播小节） |
 
 ### ⚠️ 名字容易看反，认准 `/sfw`
 
@@ -54,15 +54,21 @@ https://github.com/tel9980/LunaTV-config
 
 | 地址 | 内容 |
 |---|---|
-| `https://hy.663.de5.net/live.m3u` | **推荐**，m3u 播放列表，约 2200 个频道 |
+| `https://hy.663.de5.net/live.m3u` | **推荐**，m3u 播放列表 |
 | `https://hy.663.de5.net/live.txt` | TVBox 直播源 txt 格式（`分组,#genre#` + `名称,地址`） |
 | `https://hy.663.de5.net/live-meta.json` | 频道数、分组、上游状态，调试用 |
+
+<!-- LIVE_STATS_START -->
+当前快照：**2217 个频道 / 43 个分组**，播放列表 414KB（gzip 后 76KB），TXT 173KB。
+
+生成于 2026-12-07 22:53:27 CST，上游 7/7 可用。
+<!-- LIVE_STATS_END -->
 
 用法：
 - **播放器 / TVBox**：直接把 `live.m3u` 当直播源地址填进去（TiviMate、Kodi、IPTV Pro 都认）。
 - **MoonTVPlus**：配置订阅里已自动带上 `lives` 块（顶层 `lives.live` / `lives.live_txt`），后台「直播源」里会直接出现这两条；也可以「远程播放列表」填 `live.m3u`。
 
-上游：`Guovin/iptv-api`、`suxuang/myIPTV`、`zbefine/iptv`、`vbskycn/iptv`、`iptv-org`、`hujingguang/ChinaIPTV`、`fanmingming/live`。合并时按**频道名主干**去重——`湖南卫视`、`湖南卫视4K`、`湖南卫视高清` 视为同一个台，只保留画质最高那条，所以总共约 2200 个台而不是 4700 条。
+上游：`Guovin/iptv-api`、`suxuang/myIPTV`、`zbefine/iptv`、`vbskycn/iptv`、`iptv-org`、`hujingguang/ChinaIPTV`、`fanmingming/live`。合并时按**频道名主干**去重——`湖南卫视`、`湖南卫视4K`、`湖南卫视高清` 视为同一个台，只保留画质最高那条，所以台数会显著少于上游条目总数（本次 4753 条合并成 2217 个台）。
 
 **为什么直播源进仓库、书源进 KV**：直播产物只有 414KB（gzip 76KB），随 Pages 打包很方便；书源 9.6/11.7MB，必须走 KV。
 

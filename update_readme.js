@@ -34,14 +34,22 @@ for (const s of fastest) {
 block += END
 
 let readme = fs.existsSync(README_PATH) ? fs.readFileSync(README_PATH, 'utf-8') : '# LunaTV-config\n'
+
+// README 全文是 CRLF（Windows 习惯，也是这仓库的历史格式）。区块拼的是 LF，
+// 直接塞进去会在 CRLF 正文里留一堆孤立 LF —— 编辑器看着正常，diff 里全是噪音。
+// 所以按原文的行尾风格把区块转一遍再落地。
+const crlf = readme.includes('\r\n')
+if (crlf) block = block.replace(/\r?\n/g, '\r\n')
+
 if (readme.includes(START) && readme.includes(END)) {
-  readme = readme.replace(new RegExp(`## API 状态（最近更新：[^\\n]+）[\\s\\S]*?${END}`), block)
+  readme = readme.replace(new RegExp(`## API 状态（最近更新：[^\\r\\n]+）[\\s\\S]*?${END}`), block)
   if (!readme.includes(block)) {
     readme = readme.replace(new RegExp(`${START}[\\s\\S]*?${END}`), block.slice(block.indexOf(START)))
   }
   console.log('✅ README.md 状态区块已更新')
 } else {
-  readme += `\n\n${block}\n`
+  const sep = crlf ? '\r\n' : '\n'
+  readme += `${sep}${sep}${block}${sep}`
   console.log('⚠️ README.md 未找到标记位，已追加到末尾')
 }
 fs.writeFileSync(README_PATH, readme, 'utf-8')
