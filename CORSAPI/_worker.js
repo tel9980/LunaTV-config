@@ -289,6 +289,34 @@ async function loadBooks(kind, env, wantGzip) {
   return { body: raw, gzip: false }
 }
 
+// 书源是 9.6MB 量级，即使预压缩成 1.9MB，每次仍要从 KV 拉一遍（约 1–3 秒）。
+// 用 CF Cache API 在边缘留一份，把「KV 读」变成「近乎零成本命中」。
+// 缓存键显式区分 gzip / 明文两版，别指望 Vary 在缓存层被正确处理。
+async function serveBooksCached(request, cacheKeyUrl, buildResponse) {
+  const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null
+  if (!cache) return buildResponse()
+
+  const key = new Request(cacheKeyUrl, { method: 'GET' })
+  try {
+    const hitResp = await cache.match(key)
+    if (hitResp) {
+      const r = new Response(hitResp.body, hitResp)
+      r.headers.set('X-Books-Cache', 'HIT')
+      return r
+    }
+  } catch (e) {}
+
+  const resp = await buildResponse()
+  if (resp && resp.status === 200) {
+    try {
+      // 响应体只能被消费一次，克隆一份塞进缓存
+      await cache.put(key, resp.clone())
+      resp.headers.set('X-Books-Cache', 'MISS')
+    } catch (e) {}
+  }
+  return resp
+}
+
 async function handleBooks(request, hit, env) {
   const want = BOOKS_ALIASES[String(hit[1] || '').toLowerCase()]
   if (!want) {
@@ -301,6 +329,16 @@ async function handleBooks(request, hit, env) {
 
   const acceptEncoding = String(request.headers.get('accept-encoding') || '')
   const wantGzip = /\bgzip\b/i.test(acceptEncoding)
+
+  // 缓存键要把影响响应头的三个维度都带上，否则 ?download=1 会拿到没
+  // Content-Disposition 的缓存版本，.txt 也会拿到 application/json 的版本。
+  const reqUrl = new URL(request.url)
+  const download = reqUrl.searchParams.get('download') === '1'
+  const asJson = hit[2] !== 'txt'
+  const cacheKeyUrl =
+    `${reqUrl.origin}/__books_cache/${want}` +
+    `${wantGzip ? '.gz' : '.plain'}${asJson ? '' : '.txt'}${download ? '.dl' : ''}`
+  return serveBooksCached(request, cacheKeyUrl, async () => {
   const pack = await loadBooks(want, env, wantGzip)
   if (!pack) {
     return errorResponse('Book pack not ready', {
@@ -309,8 +347,6 @@ async function handleBooks(request, hit, env) {
     }, 503)
   }
 
-  const asJson = hit[2] !== 'txt'
-  const download = new URL(request.url).searchParams.get('download') === '1'
   const filename = `legado-books-${want}.json`
 
   const headers = {
@@ -324,6 +360,7 @@ async function handleBooks(request, hit, env) {
   if (pack.gzip) headers['Content-Encoding'] = 'gzip'
   if (download) headers['Content-Disposition'] = `attachment; filename="${filename}"`
   return new Response(request.method === 'HEAD' ? null : pack.body, { status: 200, headers })
+  })
 }
 
 async function handleHealth(env) {
