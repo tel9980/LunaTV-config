@@ -1,0 +1,73 @@
+name: Books Weekly (Legado 书源)
+
+on:
+  schedule:
+    # 每周日 02:00（北京）= 周六 18:00 UTC
+    - cron: "0 18 * * 6"
+  # 不挂 push：paths 过滤在本仓库实测从未命中（见 README 排查记录），
+  # 而书源周更要下载 9.5MB、推 20MB 进 KV，不该跟着每次 push 跑。
+  workflow_dispatch:
+
+concurrency:
+  group: books-weekly
+  cancel-in-progress: false
+
+jobs:
+  books:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install deps
+        run: npm ci --no-audit --no-fund
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Aggregate book sources (with health gate)
+        run: node aggregate_books.js
+
+      - name: Push to Cloudflare KV
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "⚠️ 没有 CLOUDFLARE_API_TOKEN，跳过 KV 推送"
+            exit 0
+          fi
+          node push_books_kv.js
+
+      - name: Commit book snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add books-meta.json
+          if git diff --cached --quiet; then
+            echo "⚠️ 没有文件变化可提交"
+            exit 0
+          fi
+          FULL=$(node -p 'require("./books-meta.json").counts.full')
+          SFW=$(node -p 'require("./books-meta.json").counts.sfw')
+          git commit -m "书源周更：${FULL} 条全量 / ${SFW} 条干净版 [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:main
+
+      - name: Notify failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = '🚨 书源周更失败'
+            const body = `书源聚合或 KV 推送失败，请检查 run：${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            const list = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'books' })
+            const hit = list.data.find(i => i.title === title)
+            if (hit) await github.rest.issues.createComment({ ...context.repo, issue_number: hit.number, body })
+            else await github.rest.issues.create({ ...context.repo, title, body, labels: ['books'] })

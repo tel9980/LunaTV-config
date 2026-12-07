@@ -1,3 +1,5 @@
 node_modules/
 dist/
 .wrangler/
+books-sfw.json
+books-full.json

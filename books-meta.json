@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-07T13:23:26.587Z",
+  "generatedAtCST": "2026-12-07 21:23:26 CST",
+  "counts": {
+    "full": 2242,
+    "sfw": 1854,
+    "adult": 388
+  },
+  "sources": [
+    {
+      "name": "luanmuc",
+      "ok": true,
+      "count": 1735,
+      "ms": 5336
+    },
+    {
+      "name": "scaryburial",
+      "ok": true,
+      "count": 644,
+      "ms": 1706
+    },
+    {
+      "name": "scaryburial-all",
+      "ok": true,
+      "count": 678,
+      "ms": 4643
+    },
+    {
+      "name": "scaryburial-comic",
+      "ok": true,
+      "count": 32,
+      "ms": 915
+    }
+  ]
+}

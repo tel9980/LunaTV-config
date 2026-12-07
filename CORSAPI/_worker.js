@@ -219,6 +219,10 @@ async function handleRequest(request, env) {
   const origin = reqUrl.origin
   const defaultPrefix = origin + '/?url='
 
+  // 阅读（Legado）书源：/books/sfw /books/full，可用 ?download=1 触发下载
+  const booksHit = pathname.match(/^\/books\/([a-z]+)(?:\.(json|txt))?\/?$/i)
+  if (booksHit) return handleBooks(request, booksHit, env)
+
   if (pathname === '/health' || pathname === '/healthz') return handleHealth(env)
 
   if (targetUrlParam) return handleProxy(request, targetUrlParam, origin, env)
@@ -259,6 +263,59 @@ async function handleRequest(request, env) {
 }
 
 // ---------- /health ----------
+// ---------- 阅读书源（Legado） ----------
+// 数据放 KV：干净版 9.6MB / 全量 11.7MB，塞进 Pages 静态资产会让每次部署几十 MB
+const BOOKS_KEYS = { sfw: 'books:sfw', full: 'books:full', meta: 'books:meta' }
+const BOOKS_ALIASES = {
+  sfw: 'sfw', clean: 'sfw', jin18: 'sfw', safe: 'sfw',
+  full: 'full', all: 'full', jingjian: 'full',
+  meta: 'meta', info: 'meta',
+}
+
+async function loadBooks(kind, env) {
+  const key = BOOKS_KEYS[kind]
+  if (!key) return null
+  const KVNS = env.KV
+  if (!KVNS || typeof KVNS.get !== 'function') return null
+  const raw = await KVNS.get(key)
+  if (!raw) return null
+  return raw
+}
+
+async function handleBooks(request, hit, env) {
+  const want = BOOKS_ALIASES[String(hit[1] || '').toLowerCase()]
+  if (!want) {
+    return errorResponse('Unknown book pack', {
+      got: hit[1],
+      available: ['sfw', 'full', 'meta'],
+      hint: 'sfw = 无 18+；full = 全量含 18+；meta = 计数与上游状态',
+    }, 404)
+  }
+
+  const raw = await loadBooks(want, env)
+  if (!raw) {
+    return errorResponse('Book pack not ready', {
+      pack: want,
+      hint: '每周日 02:00 自动从上游聚合；也可在仓库手动跑 aggregate_books.js',
+    }, 503)
+  }
+
+  const asJson = hit[2] !== 'txt'
+  const body = asJson ? raw : raw // 书源本身就是 JSON，.txt 只是给「按文本导入」的客户端用
+  const download = new URL(request.url).searchParams.get('download') === '1'
+  const filename = `legado-books-${want}.json`
+
+  const headers = {
+    'Content-Type': asJson ? 'application/json;charset=UTF-8' : 'text/plain;charset=UTF-8',
+    // 书源一周才变一次，缓存给足
+    'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+    'X-Books-Pack': want,
+    ...CORS_HEADERS,
+  }
+  if (download) headers['Content-Disposition'] = `attachment; filename="${filename}"`
+  return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers })
+}
+
 async function handleHealth(env) {
   let meta = await assetJSON(env, 'meta.json')
   if (!meta) {
@@ -269,10 +326,23 @@ async function handleHealth(env) {
       dataOrigin: origin,
     }
   }
+  // 书源规模单独报，别和短剧清单的 counts 混在一起
+  let books = null
+  try {
+    const bm = env.KV && typeof env.KV.get === 'function' ? await env.KV.get('books:meta') : null
+    if (bm) {
+      const parsed = JSON.parse(bm)
+      books = { counts: parsed.counts, generatedAtCST: parsed.generatedAtCST || null }
+    }
+  } catch (e) {
+    books = { error: 'books:meta 读取失败' }
+  }
+
   const body = {
     ok: true,
     service: 'lunatv-config-api',
     ...meta,
+    books,
     checkedAt: new Date().toISOString(),
   }
   return new Response(JSON.stringify(body, null, 2), {
