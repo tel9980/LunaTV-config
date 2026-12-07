@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-07T13:23:26.587Z",
-  "generatedAtCST": "2026-12-07 21:23:26 CST",
+  "generatedAt": "2026-12-07T14:09:27.491Z",
+  "generatedAtCST": "2026-12-07 22:09:27 CST",
   "counts": {
     "full": 2242,
     "sfw": 1854,
@@ -11,25 +11,25 @@
       "name": "luanmuc",
       "ok": true,
       "count": 1735,
-      "ms": 5336
+      "ms": 478
     },
     {
       "name": "scaryburial",
       "ok": true,
       "count": 644,
-      "ms": 1706
+      "ms": 348
     },
     {
       "name": "scaryburial-all",
       "ok": true,
       "count": 678,
-      "ms": 4643
+      "ms": 363
     },
     {
       "name": "scaryburial-comic",
       "ok": true,
       "count": 32,
-      "ms": 915
+      "ms": 157
     }
   ]
 }
