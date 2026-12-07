@@ -279,21 +279,24 @@ const BOOKS_ALIASES = {
   meta: 'meta', info: 'meta',
 }
 
-// 书源体积大（9.6/11.7MB），KV 里另外存了一份预压缩的 `${key}:gz`。
-// 客户端认 gzip 时直接吐压缩字节，避免每次请求从 KV 拉接近 10MB 再就地压缩。
-async function loadBooks(kind, env, wantGzip) {
+// 书源从 KV 读明文，压缩交给 Cloudflare 边缘做。
+//
+// 曾经这里吐 KV 里预压缩的 `${key}:gz` 并自己打 Content-Encoding: gzip，
+// 结果出了个很难查的坑：边缘对 Vary/缓存的响应会按「眼端」的 Accept-Encoding
+// 重写编码，identity 客户端拿到的是「gzip 字节但 Content-Encoding 被摘掉」——
+// 阅读（Legado）的 OkHttp 于是不解压，Gson 直接吃二进制，报
+// 「Expected BEGIN_ARRAY but was STRING at line 1 column 1 path $」。
+// /health 和 /jin18.json 一直正常，正是因为它们回明文、压缩由边缘按需做。
+// 所以这里统一回明文，让边缘去协商 gzip/br，别再手工插手。
+async function loadBooks(kind, env) {
   const key = BOOKS_KEYS[kind]
   if (!key) return null
   const KVNS = env.KV
   if (!KVNS || typeof KVNS.get !== 'function') return null
 
-  if (wantGzip) {
-    const gz = await KVNS.get(key + ':gz', 'arrayBuffer')
-    if (gz && gz.byteLength) return { body: gz, gzip: true }
-  }
   const raw = await KVNS.get(key)
   if (!raw) return null
-  return { body: raw, gzip: false }
+  return { body: raw }
 }
 
 // 书源是 9.6MB 量级，即使预压缩成 1.9MB，每次仍要从 KV 拉一遍（约 1–3 秒）。
@@ -334,19 +337,17 @@ async function handleBooks(request, hit, env) {
     }, 404)
   }
 
-  const acceptEncoding = String(request.headers.get('accept-encoding') || '')
-  const wantGzip = /\bgzip\b/i.test(acceptEncoding)
-
-  // 缓存键要把影响响应头的三个维度都带上，否则 ?download=1 会拿到没
+  // 缓存键要把影响响应体的维度都带上，否则 ?download=1 会拿到没
   // Content-Disposition 的缓存版本，.txt 也会拿到 application/json 的版本。
+  // 编码不再进缓存键：响应体统一是明文，gzip/br 由边缘按 Accept-Encoding 协商。
   const reqUrl = new URL(request.url)
   const download = reqUrl.searchParams.get('download') === '1'
   const asJson = hit[2] !== 'txt'
   const cacheKeyUrl =
     `${reqUrl.origin}/__books_cache/${want}` +
-    `${wantGzip ? '.gz' : '.plain'}${asJson ? '' : '.txt'}${download ? '.dl' : ''}`
+    `${asJson ? '' : '.txt'}${download ? '.dl' : ''}`
   return serveBooksCached(request, cacheKeyUrl, async () => {
-  const pack = await loadBooks(want, env, wantGzip)
+  const pack = await loadBooks(want, env)
   if (!pack) {
     return errorResponse('Book pack not ready', {
       pack: want,
@@ -364,7 +365,6 @@ async function handleBooks(request, hit, env) {
     'Vary': 'Accept-Encoding',
     ...CORS_HEADERS,
   }
-  if (pack.gzip) headers['Content-Encoding'] = 'gzip'
   if (download) headers['Content-Disposition'] = `attachment; filename="${filename}"`
   return new Response(request.method === 'HEAD' ? null : pack.body, { status: 200, headers })
   })

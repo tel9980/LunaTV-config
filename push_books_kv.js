@@ -4,7 +4,6 @@
 //   书源全量 11.7MB / 干净版 9.6MB，塞进 dist 会让每次部署上传几十 MB，
 //   而 KV 单值上限 25MB，放得下，且取值不占部署体积。
 const fs = require('fs')
-const zlib = require('zlib')
 
 const ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID || ''
 const TOKEN = process.env.CLOUDFLARE_API_TOKEN || ''
@@ -48,13 +47,9 @@ async function put(key, body, contentType) {
     if (r1.ok) console.log(`✅ ${key.padEnd(12)} ${mb.padStart(6)}MB  ${r1.ms}ms`)
     else { console.error(`❌ ${key} HTTP ${r1.status}`); failed++; continue }
 
-    // 预压缩一份：CF 边缘对「已经带 Content-Encoding」的响应不再压缩，
-    // 所以必须自己压好存，否则每次请求都要从 KV 拉 9.6MB。
-    const gz = zlib.gzipSync(Buffer.from(text, 'utf8'), { level: 9 })
-    const gzMB = (gz.length / 1048576).toFixed(2)
-    const r2 = await put(key + ':gz', gz, 'application/octet-stream')
-    if (r2.ok) console.log(`✅ ${(key + ':gz').padEnd(12)} ${gzMB.padStart(6)}MB  ${r2.ms}ms  (压缩率 ${((gz.length / Buffer.byteLength(text)) * 100).toFixed(1)}%)`)
-    else { console.error(`❌ ${key}:gz HTTP ${r2.status}`); failed++ }
+    // 不再写 `${key}:gz`：worker 现在统一回明文，压缩交给 Cloudflare 边缘协商。
+    // 自己吐预压缩字节反而会被边缘按客户端 Accept-Encoding 重写编码，
+    // 导致 identity 客户端拿到 gzip 二进制却看不到 Content-Encoding（Legado 导入报错）。
   }
   if (failed) process.exit(1)
   console.log('KV 推送完成')

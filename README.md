@@ -44,9 +44,14 @@ https://github.com/tel9980/LunaTV-config
 在「阅读」App 里：我的 → 书源管理 → 三点菜单 → 网络导入 → 粘贴上面的地址。
 加 `?download=1` 会变成下载，适合导入到本地文件。
 
+> 导入报 `Expected BEGIN_ARRAY but was STRING at line 1 column 1 path $`，说明拿到的不是 JSON 而是二进制。
+> 这个坑 2026-12 修过：worker 曾直接吐 KV 里的预压缩 gzip 字节，边缘又按客户端声明的编码把
+> `Content-Encoding` 摘掉，客户端就不解压、直接喂给 JSON 解析器。现在 `/books/*` 一律回明文，
+> 压缩由 Cloudflare 边缘协商，`identity` 客户端也能直接拿到合法 JSON。
+
 上游：`luanmuc/legado-book-sources`（日更主力）、`scaryburial/legado-book-sources`（补充）。合并时按书源地址去重，同站保留规则更全的那份；分组或名字带成人标记的划进 `full`，不划进 `sfw`。
 
-**为什么书源走 KV 不走仓库**：全量 11.7MB、干净版 9.6MB，塞进 Pages 静态资产会让每次部署多传几十 MB；KV 单值上限 25MB，放得下，取用也不占部署体积。所以 `books-sfw.json` / `books-full.json` 已在 `.gitignore` 里，只提交几 KB 的 `books-meta.json`。
+**为什么书源走 KV 不走仓库**：全量 11.7MB、干净版 9.6MB，塞进 Pages 静态资产会让每次部署多传几十 MB；KV 单值上限 25MB，放得下，取用也不占部署体积。所以 `books-sfw.json` / `books-full.json` 已在 `.gitignore` 里，只提交几 KB 的 `books-meta.json`。KV 里只存明文一份，不再存预压缩副本——压缩交给边缘，省下的这份空间也避免了两边口径不一致。
 
 ## 直播源（IPTV）
 
