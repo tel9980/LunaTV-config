@@ -272,14 +272,21 @@ const BOOKS_ALIASES = {
   meta: 'meta', info: 'meta',
 }
 
-async function loadBooks(kind, env) {
+// 书源体积大（9.6/11.7MB），KV 里另外存了一份预压缩的 `${key}:gz`。
+// 客户端认 gzip 时直接吐压缩字节，避免每次请求从 KV 拉接近 10MB 再就地压缩。
+async function loadBooks(kind, env, wantGzip) {
   const key = BOOKS_KEYS[kind]
   if (!key) return null
   const KVNS = env.KV
   if (!KVNS || typeof KVNS.get !== 'function') return null
+
+  if (wantGzip) {
+    const gz = await KVNS.get(key + ':gz', 'arrayBuffer')
+    if (gz && gz.byteLength) return { body: gz, gzip: true }
+  }
   const raw = await KVNS.get(key)
   if (!raw) return null
-  return raw
+  return { body: raw, gzip: false }
 }
 
 async function handleBooks(request, hit, env) {
@@ -292,8 +299,10 @@ async function handleBooks(request, hit, env) {
     }, 404)
   }
 
-  const raw = await loadBooks(want, env)
-  if (!raw) {
+  const acceptEncoding = String(request.headers.get('accept-encoding') || '')
+  const wantGzip = /\bgzip\b/i.test(acceptEncoding)
+  const pack = await loadBooks(want, env, wantGzip)
+  if (!pack) {
     return errorResponse('Book pack not ready', {
       pack: want,
       hint: '每周日 02:00 自动从上游聚合；也可在仓库手动跑 aggregate_books.js',
@@ -301,7 +310,6 @@ async function handleBooks(request, hit, env) {
   }
 
   const asJson = hit[2] !== 'txt'
-  const body = asJson ? raw : raw // 书源本身就是 JSON，.txt 只是给「按文本导入」的客户端用
   const download = new URL(request.url).searchParams.get('download') === '1'
   const filename = `legado-books-${want}.json`
 
@@ -310,10 +318,12 @@ async function handleBooks(request, hit, env) {
     // 书源一周才变一次，缓存给足
     'Cache-Control': 'public, max-age=3600, s-maxage=86400',
     'X-Books-Pack': want,
+    'Vary': 'Accept-Encoding',
     ...CORS_HEADERS,
   }
+  if (pack.gzip) headers['Content-Encoding'] = 'gzip'
   if (download) headers['Content-Disposition'] = `attachment; filename="${filename}"`
-  return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers })
+  return new Response(request.method === 'HEAD' ? null : pack.body, { status: 200, headers })
 }
 
 async function handleHealth(env) {
