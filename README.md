@@ -11,6 +11,7 @@ https://github.com/tel9980/LunaTV-config
 | 全量（含 18+） | `https://hy.663.de5.net/full` | 全部源（含成人） |
 | 明文 JSON（调试用） | `https://hy.663.de5.net/sfw.json` | 同上，未编码 |
 | 静态备份 | `https://raw.githubusercontent.com/tel9980/LunaTV-config/refs/heads/main/jin18.txt` | 干净版，Base58 |
+| 直播源 | `https://hy.663.de5.net/live.m3u` | IPTV 播放列表，约 2200 个频道 |
 
 ### ⚠️ 名字容易看反，认准 `/sfw`
 
@@ -47,6 +48,26 @@ https://github.com/tel9980/LunaTV-config
 
 **为什么书源走 KV 不走仓库**：全量 11.7MB、干净版 9.6MB，塞进 Pages 静态资产会让每次部署多传几十 MB；KV 单值上限 25MB，放得下，取用也不占部署体积。所以 `books-sfw.json` / `books-full.json` 已在 `.gitignore` 里，只提交几 KB 的 `books-meta.json`。
 
+## 直播源（IPTV）
+
+每周二、周六 03:00（北京）自动从公开上游合并，按频道名去重，每个频道只留一条最优地址（优先 4K/高清、HTTPS、域名而非裸 IP）。
+
+| 地址 | 内容 |
+|---|---|
+| `https://hy.663.de5.net/live.m3u` | **推荐**，m3u 播放列表，约 2200 个频道 |
+| `https://hy.663.de5.net/live.txt` | TVBox 直播源 txt 格式（`分组,#genre#` + `名称,地址`） |
+| `https://hy.663.de5.net/live-meta.json` | 频道数、分组、上游状态，调试用 |
+
+用法：
+- **播放器 / TVBox**：直接把 `live.m3u` 当直播源地址填进去（TiviMate、Kodi、IPTV Pro 都认）。
+- **MoonTVPlus**：配置订阅里已自动带上 `lives` 块（顶层 `lives.live` / `lives.live_txt`），后台「直播源」里会直接出现这两条；也可以「远程播放列表」填 `live.m3u`。
+
+上游：`Guovin/iptv-api`、`suxuang/myIPTV`、`zbefine/iptv`、`vbskycn/iptv`、`iptv-org`、`hujingguang/ChinaIPTV`、`fanmingming/live`。合并时按**频道名主干**去重——`湖南卫视`、`湖南卫视4K`、`湖南卫视高清` 视为同一个台，只保留画质最高那条，所以总共约 2200 个台而不是 4700 条。
+
+**为什么直播源进仓库、书源进 KV**：直播产物只有 414KB（gzip 76KB），随 Pages 打包很方便；书源 9.6/11.7MB，必须走 KV。
+
+**门禁**：上游成功数 < 2、频道数 < 300、或比上次跌超 25%，本轮不写文件、不部署，CI 失败并开 issue（label `live`）。
+
 ## 自动化流程
 
 每天北京时间 01:00 由 GitHub Actions 跑一轮：
@@ -62,6 +83,8 @@ https://github.com/tel9980/LunaTV-config
 **抖动保护**：有历史成功记录的源，连续失败 3 次才从清单剔除；被剔除的源留在 `sources-pool.json` 里，恢复后自动回归。
 **健康门禁**：可用源数低于「上次的 80%」或「60 个」时，本轮**不写文件、不部署**，CI 直接失败并自动开 issue。
 **失败通知**：CI 失败会在这个仓库自动开（或评论）一个「🚨 定时构建失败」的 issue。
+
+除日更外还有两个独立周更：**阅读书源**每周日 02:00（`books-weekly.yml`，写 KV）、**直播源**每周二/周六 03:00（`live-weekly.yml`，产物进仓库并重新部署）。这两个都刻意不挂 `push` 触发——本仓库的 `paths` 过滤实测从不命中，且它们的上游下载量大，不该跟着每次提交跑。
 
 ## 部署备忘（踩过的坑）
 

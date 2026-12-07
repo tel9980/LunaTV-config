@@ -10,7 +10,8 @@
     "encode": "node encode.js",
     "check": "node check_api.js",
     "readme": "node update_readme.js",
-    "build": "node build_variants.js && node encode.js && node check_api.js && node update_readme.js"
+    "build": "node build_variants.js && node encode.js && node check_api.js && node update_readme.js",
+    "live": "node aggregate_live.js"
   },
   "engines": {
     "node": ">=20"

@@ -1,0 +1,85 @@
+name: Live Weekly (IPTV 直播源)
+
+on:
+  schedule:
+    # 每周日 03:00 与 周三 03:00（北京）= 周六/周二 19:00 UTC
+    # 直播源失效比书源快得多，周更一次会积压太多死链，所以一周两次。
+    - cron: "0 19 * * 6,2"
+  # 与 books-weekly 一样不挂 push：本仓库的 paths 过滤实测从不命中，
+  # 而且这里要跑 7 个上游、推 600KB 产物，不该跟着每次 push 跑。
+  workflow_dispatch:
+
+concurrency:
+  group: live-weekly
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install deps
+        run: npm ci --no-audit --no-fund
+
+      - name: Unit tests
+        run: npm test
+
+      # 门禁：上游成功数 / 频道总数 / 相对上次跌幅，任一不过就失败，不写文件
+      - name: Aggregate live sources (with health gate)
+        run: node aggregate_live.js
+
+      - name: Commit live playlists
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add live.m3u live.txt live-meta.json
+          if git diff --cached --quiet; then
+            echo "⚠️ 没有文件变化可提交"
+            exit 0
+          fi
+          CH=$(node -p 'require("./live-meta.json").counts.channels')
+          GRP=$(node -p 'require("./live-meta.json").counts.groups')
+          git commit -m "直播源周更：${CH} 个频道 / ${GRP} 个分组 [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:main
+
+      # 直播源是静态资产，不写 KV；提交完立即重新部署，不然要等第二天的日更
+      # 注意 Pages 部署是整站替换，dist 里必须把其它数据文件一起带上
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "⚠️ 未配置 CLOUDFLARE_API_TOKEN，跳过部署"
+            exit 0
+          fi
+          rm -rf dist && mkdir -p dist
+          cp CORSAPI/_worker.js dist/_worker.js
+          cp jin18.json jingjian.json LunaTV-config.json meta.json proxy-allowlist.json dist/
+          cp live.m3u live.txt live-meta.json dist/
+          ls -l dist/
+          npx --yes wrangler@3 pages deploy dist \
+            --project-name=lunatv-config-api \
+            --branch=main \
+            --commit-dirty=true
+
+      - name: Notify failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = '🚨 直播源周更失败'
+            const body = `直播源聚合或部署失败，请检查 run：${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            const list = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'live' })
+            const hit = list.data.find(i => i.title === title)
+            if (hit) await github.rest.issues.createComment({ ...context.repo, issue_number: hit.number, body })
+            else await github.rest.issues.create({ ...context.repo, title, body, labels: ['live'] })

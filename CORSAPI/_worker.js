@@ -17,6 +17,9 @@ export default {
   },
 }
 
+// 对外的正式入口域名（订阅地址与直播地址都按这个写）
+const LIVE_BASE = 'https://hy.663.de5.net'
+
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
@@ -223,6 +226,10 @@ async function handleRequest(request, env) {
   const booksHit = pathname.match(/^\/books\/([a-z]+)(?:\.(json|txt))?\/?$/i)
   if (booksHit) return handleBooks(request, booksHit, env)
 
+  // 直播源（IPTV）：/live.m3u /live.txt /live-meta.json
+  const liveHit = pathname.match(/^\/live(?:-meta)?\.(m3u8?|txt|json)\/?$/i)
+  if (liveHit) return handleLive(request, liveHit, env)
+
   if (pathname === '/health' || pathname === '/healthz') return handleHealth(env)
 
   if (targetUrlParam) return handleProxy(request, targetUrlParam, origin, env)
@@ -363,6 +370,38 @@ async function handleBooks(request, hit, env) {
   })
 }
 
+// ---------- 直播源（IPTV） ----------
+// 产物小（m3u 约 420KB / txt 175KB），直接随 Pages 打包成静态资产，不走 KV。
+// 上游失效快，聚合脚本按周跑；门禁挡住上游集体异常，避免把好列表冲掉。
+async function handleLive(request, hit, env) {
+  const ext = String(hit[1] || '').toLowerCase()
+  const isMeta = /\/live-meta\./i.test(new URL(request.url).pathname)
+  const name = isMeta ? 'live-meta.json' : ext === 'txt' ? 'live.txt' : 'live.m3u'
+
+  const res = await asset(env, name)
+  if (!res) {
+    return errorResponse('Live playlist not ready', {
+      want: name,
+      hint: '仓库里跑 node aggregate_live.js 生成后随 Pages 一起部署',
+    }, 503)
+  }
+
+  const headers = {
+    'Content-Type': isMeta
+      ? 'application/json;charset=UTF-8'
+      : ext === 'txt'
+        ? 'text/plain;charset=UTF-8'
+        : 'audio/x-mpegurl;charset=UTF-8',
+    // 播放器每次起播都会拉一遍，给足缓存；周更一次，1 小时新鲜度足够
+    'Cache-Control': 'public, max-age=1800, s-maxage=86400',
+    ...CORS_HEADERS,
+  }
+  if (name === 'live.m3u' || name === 'live.txt') {
+    headers['Content-Disposition'] = `inline; filename="${name}"`
+  }
+  return new Response(request.method === 'HEAD' ? null : res.body, { status: 200, headers })
+}
+
 async function handleHealth(env) {
   let meta = await assetJSON(env, 'meta.json')
   if (!meta) {
@@ -385,11 +424,21 @@ async function handleHealth(env) {
     books = { error: 'books:meta 读取失败' }
   }
 
+  // 直播源产物随 Pages 打包，meta 直接读静态资产，不占 KV
+  let live = null
+  try {
+    const lm = await assetJSON(env, 'live-meta.json')
+    if (lm) live = { counts: lm.counts, groups: (lm.groups || []).length, generatedAtCST: lm.generatedAtCST || null }
+  } catch (e) {
+    live = { error: 'live-meta.json 读取失败' }
+  }
+
   const body = {
     ok: true,
     service: 'lunatv-config-api',
     ...meta,
     books,
+    live,
     checkedAt: new Date().toISOString(),
   }
   return new Response(JSON.stringify(body, null, 2), {
@@ -457,6 +506,12 @@ async function handleFormat(formatParam, sourceParam, prefixParam, defaultPrefix
   }
 
   const data = config.proxy ? addOrReplacePrefix(loaded.data, prefixParam || defaultPrefix) : loaded.data
+
+  // 直播源注入：MoonTVPlus 认得配置顶层的 lives 块，塞进去客户端就能内建直播。
+  // 必须放在 Base58 编码之前——编码后再改字节是不可能的。
+  // 注入失败（live-meta.json 还没生成）就原样返回，不能让配置本身挂掉。
+  await injectLives(data, env)
+
   const cacheHeaders = { 'Cache-Control': 'public, max-age=300, s-maxage=1800', 'X-Data-Origin': loaded.origin }
 
   if (config.base58) {
@@ -467,6 +522,32 @@ async function handleFormat(formatParam, sourceParam, prefixParam, defaultPrefix
   return new Response(JSON.stringify(data), {
     headers: { 'Content-Type': 'application/json;charset=UTF-8', ...cacheHeaders, ...CORS_HEADERS },
   })
+}
+
+// ---------- 直播源注入 ----------
+// MoonTVPlus 的 config.ts 会读顶层 lives: { key: { name, url, ua?, epg? } }，
+// 由 livesFromFile 逐条塞进 LiveConfig。地址这里给绝对地址，客户端不需要再拼。
+async function injectLives(data, env) {
+  if (!data || typeof data !== 'object') return data
+  const meta = await assetJSON(env, 'live-meta.json')
+  if (!meta || !meta.counts || !meta.counts.channels) return data
+
+  // data 里没有 origin 信息，给相对路径客户端解析不了，所以写死对外正式域名。
+  const base = LIVE_BASE
+  data.lives = {
+    ...(data.lives && typeof data.lives === 'object' ? data.lives : {}),
+    live: {
+      name: `IPTV 直播（${meta.counts.channels} 台）`,
+      url: `${base}/live.m3u`,
+      ua: 'AptvPlayer/1.4.10',
+    },
+    live_txt: {
+      name: `IPTV 直播 TXT（${meta.counts.channels} 台）`,
+      url: `${base}/live.txt`,
+      ua: 'AptvPlayer/1.4.10',
+    },
+  }
+  return data
 }
 
 // ---------- 首页 ----------
@@ -504,6 +585,22 @@ th{background:#f7f8fa}
 <tr><td>format</td><td><code>0</code>/<code>raw</code> 明文 JSON ｜ <code>1</code>/<code>proxy</code> 加代理前缀 ｜ <code>2</code>/<code>base58</code> Base58（默认） ｜ <code>3</code>/<code>proxy-base58</code> 两者都做</td></tr>
 <tr><td>source</td><td><code>jin18</code>/<code>sfw</code> 无 18+（${c.jin18 ?? '-'} 源） ｜ <code>jingjian</code> 全量（${c.jingjian ?? '-'} 源） ｜ <code>full</code> 全量（默认）</td></tr>
 <tr><td>prefix</td><td>自定义代理前缀，仅 format=1/3 生效</td></tr>
+</table>
+
+<h2>直播源（IPTV）</h2>
+<table>
+<tr><th>用途</th><th>地址</th></tr>
+<tr><td><b>播放器 / TVBox</b></td><td><code>${origin}/live.m3u</code></td></tr>
+<tr><td>TVBox 直播 txt</td><td><code>${origin}/live.txt</code></td></tr>
+<tr><td>计数与上游状态</td><td><code>${origin}/live-meta.json</code></td></tr>
+</table>
+<p style="font-size:13px">每周二、周六 03:00（北京）自动从公开 IPTV 上游合并，按频道名去重、每个频道只留一条最优地址。</p>
+
+<h2>阅读书源（Legado）</h2>
+<table>
+<tr><th>用途</th><th>地址</th></tr>
+<tr><td><b>干净版（无 18+）</b></td><td><code>${origin}/books/sfw</code></td></tr>
+<tr><td>全量</td><td><code>${origin}/books/full</code></td></tr>
 </table>
 
 <h2>其它</h2>
