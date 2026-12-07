@@ -1,11 +1,6 @@
 {
   "cache_time": 7200,
   "api_site": {
-    "https://yhzy.cc/api.php/provide/vod": {
-      "name": "🎬🔅樱花资源ᴴ",
-      "api": "https://yhzy.cc/api.php/provide/vod",
-      "detail": "https://yhzy.cc"
-    },
     "https://360zyzz.com/api.php/provide/vod": {
       "name": "🎬360 资源",
       "api": "https://360zyzz.com/api.php/provide/vod",
@@ -45,11 +40,6 @@
       "name": "🎬光速资源",
       "api": "https://api.guangsuapi.com/api.php/provide/vod",
       "detail": "https://api.guangsuapi.com"
-    },
-    "https://hhzyapi.com/api.php/provide/vod": {
-      "name": "🎬豪华资源",
-      "api": "https://hhzyapi.com/api.php/provide/vod",
-      "detail": "https://www.haohuazy.com"
     },
     "https://www.hongniuzy2.com/api.php/provide/vod": {
       "name": "🎬红牛资源",
@@ -121,10 +111,10 @@
       "api": "https://xsd.sdzyapi.com/api.php/provide/vod",
       "detail": "https://shandianzy.com"
     },
-    "https://subocaiji.com/api.php/provide/vod": {
+    "https://subocj.com/api.php/provide/vod": {
       "name": "🎬速播资源",
-      "api": "https://subocaiji.com/api.php/provide/vod",
-      "detail": "https://www.subozy.com"
+      "api": "https://subocj.com/api.php/provide/vod",
+      "detail": "https://subocj.com"
     },
     "https://suoniapi.com/api.php/provide/vod": {
       "name": "🎬索尼资源",
@@ -170,6 +160,11 @@
       "name": "🎬鸭鸭资源",
       "api": "https://cj.yayazy.net/api.php/provide/vod",
       "detail": "https://yayazy3.com"
+    },
+    "https://m3u8.apiyhzy.com/api.php/provide/vod": {
+      "name": "🎬樱花资源",
+      "api": "https://m3u8.apiyhzy.com/api.php/provide/vod",
+      "detail": "https://yhzy.cc"
     },
     "https://api.yzzy-api.com/inc/apijson.php": {
       "name": "🎬优质资源",
