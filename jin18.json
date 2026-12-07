@@ -41,9 +41,14 @@
       "api": "https://api.guangsuapi.com/api.php/provide/vod",
       "detail": "https://api.guangsuapi.com"
     },
-    "https://www.huyaapi.com/api.php/provide/vod/at/json": {
+    "https://www.hongniuzy2.com/api.php/provide/vod": {
+      "name": "🎬红牛资源",
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod",
+      "detail": "https://www.hongniuzy.com"
+    },
+    "https://www.huyaapi.com/api.php/provide/vod": {
       "name": "🎬虎牙资源",
-      "api": "https://www.huyaapi.com/api.php/provide/vod/at/json",
+      "api": "https://www.huyaapi.com/api.php/provide/vod",
       "detail": "https://www.huyaapi.com"
     },
     "https://jszyapi.com/api.php/provide/vod": {
@@ -199,11 +204,6 @@
     "https://dadiapi.com/api.php/provide/vod": {
       "name": "大地资源网络",
       "api": "https://dadiapi.com/api.php/provide/vod",
-      "detail": ""
-    },
-    "https://www.hongniuzy3.com/api.php/provide/vod": {
-      "name": "红牛资源",
-      "api": "https://www.hongniuzy3.com/api.php/provide/vod",
       "detail": ""
     },
     "https://jyzyapi.com/provide/vod": {
