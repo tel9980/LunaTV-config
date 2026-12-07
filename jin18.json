@@ -41,6 +41,11 @@
       "api": "https://api.guangsuapi.com/api.php/provide/vod",
       "detail": "https://api.guangsuapi.com"
     },
+    "https://www.hongniuzy2.com/api.php/provide/vod": {
+      "name": "🎬红牛资源",
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod",
+      "detail": "https://www.hongniuzy.com"
+    },
     "https://www.huyaapi.com/api.php/provide/vod/at/json": {
       "name": "🎬虎牙资源",
       "api": "https://www.huyaapi.com/api.php/provide/vod/at/json",
@@ -56,9 +61,9 @@
       "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
       "detail": "http://154.219.117.232:9981"
     },
-    "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json": {
+    "https://jinyingzy.com/api.php/provide/vod": {
       "name": "🎬金鹰点播",
-      "api": "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json",
+      "api": "https://jinyingzy.com/api.php/provide/vod",
       "detail": "https://jinyingzy.com"
     },
     "https://caiji.kuaichezy.org/api.php/provide/vod": {
@@ -76,10 +81,10 @@
       "api": "https://cj.lzcaiji.com/api.php/provide/vod",
       "detail": "https://cj.lzcaiji.com"
     },
-    "https://maoyanzy.com/api.php/provide/vod": {
+    "https://api.maoyanapi.top/api.php/provide/vod": {
       "name": "🎬猫眼资源",
-      "api": "https://maoyanzy.com/api.php/provide/vod",
-      "detail": "https://maoyanzy.com"
+      "api": "https://api.maoyanapi.top/api.php/provide/vod",
+      "detail": "https://www.maoyanzy.com"
     },
     "https://caiji.maotaizy.cc/api.php/provide/vod": {
       "name": "🎬茅台资源",
@@ -199,11 +204,6 @@
     "https://dadiapi.com/api.php/provide/vod": {
       "name": "大地资源网络",
       "api": "https://dadiapi.com/api.php/provide/vod",
-      "detail": ""
-    },
-    "https://www.hongniuzy3.com/api.php/provide/vod": {
-      "name": "红牛资源",
-      "api": "https://www.hongniuzy3.com/api.php/provide/vod",
       "detail": ""
     },
     "https://jyzyapi.com/provide/vod": {
