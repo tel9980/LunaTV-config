@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-07T14:53:27.825Z",
-  "generatedAtCST": "2026-12-07 22:53:27 CST",
+  "generatedAt": "2026-12-09T04:02:04.524Z",
+  "generatedAtCST": "2026-12-09 12:02:04 CST",
   "counts": {
-    "channels": 2217,
+    "channels": 2220,
     "groups": 43,
-    "m3u": 424164,
-    "m3uGz": 78202,
-    "txt": 177009
+    "m3u": 425162,
+    "m3uGz": 78712,
+    "txt": 177482
   },
   "groups": [
     "央视",
@@ -72,17 +72,17 @@
     {
       "name": "vbskycn",
       "ok": true,
-      "bytes": 78224
+      "bytes": 79341
     },
     {
       "name": "iptv-org",
       "ok": true,
-      "bytes": 33277
+      "bytes": 33663
     },
     {
       "name": "hujingguang",
       "ok": true,
-      "bytes": 13891
+      "bytes": 14359
     },
     {
       "name": "fanmingming",
