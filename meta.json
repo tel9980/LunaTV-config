@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-08T05:35:30.751Z",
-  "generatedAtCST": "2026-12-08 13:35:30 CST",
+  "generatedAt": "2026-12-09T02:22:50.134Z",
+  "generatedAtCST": "2026-12-09 10:22:50 CST",
   "cache_time": 7200,
   "counts": {
     "full": 87,
     "jingjian": 87,
-    "jin18": 56,
-    "adult": 31
+    "jin18": 55,
+    "adult": 32
   },
   "semantics": {
     "sfw": "无 18+（= jin18）",
