@@ -51,9 +51,9 @@
       "api": "https://www.hongniuzy2.com/api.php/provide/vod",
       "detail": "https://www.hongniuzy.com"
     },
-    "https://www.huyaapi.com/api.php/provide/vod/at/json": {
+    "https://www.huyaapi.com/api.php/provide/vod": {
       "name": "🎬虎牙资源",
-      "api": "https://www.huyaapi.com/api.php/provide/vod/at/json",
+      "api": "https://www.huyaapi.com/api.php/provide/vod",
       "detail": "https://www.huyaapi.com"
     },
     "https://jszyapi.com/api.php/provide/vod": {
@@ -66,9 +66,9 @@
       "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
       "detail": "http://154.219.117.232:9981"
     },
-    "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json": {
+    "https://jinyingzy.com/api.php/provide/vod": {
       "name": "🎬金鹰点播",
-      "api": "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json",
+      "api": "https://jinyingzy.com/api.php/provide/vod",
       "detail": "https://jinyingzy.com"
     },
     "https://caiji.kuaichezy.org/api.php/provide/vod": {
