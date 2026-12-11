@@ -66,9 +66,9 @@
       "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
       "detail": "http://154.219.117.232:9981"
     },
-    "https://jinyingzy.com/api.php/provide/vod": {
+    "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json": {
       "name": "🎬金鹰点播",
-      "api": "https://jinyingzy.com/api.php/provide/vod",
+      "api": "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json",
       "detail": "https://jinyingzy.com"
     },
     "https://caiji.kuaichezy.org/api.php/provide/vod": {
@@ -131,10 +131,10 @@
       "api": "https://taopianapi.com/cjapi/mc10/vod/json.html",
       "detail": "https://www.taopianzy.com/help.html"
     },
-    "https://tyyszy.com/api.php/provide/vod": {
+    "https://tyyszyapi.com/api.php/provide/vod": {
       "name": "🎬天涯影视",
-      "api": "https://tyyszy.com/api.php/provide/vod",
-      "detail": "https://tyyszy.com"
+      "api": "https://tyyszyapi.com/api.php/provide/vod",
+      "detail": "https://tyyszyapi.com"
     },
     "https://yonghu.ffzyapi8.com/api.php/provide/vod/from/ffm3u8/at/json": {
       "name": "🎬无广1线 (非凡)",
