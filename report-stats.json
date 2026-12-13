@@ -1,16 +1,30 @@
 {
   "summary": {
-    "generatedAt": "2026-12-12T08:39:58.971Z",
-    "generatedAtCST": "2026-12-12 16:39 CST",
+    "generatedAt": "2026-12-13T06:50:10.023Z",
+    "generatedAtCST": "2026-12-13 14:50 CST",
     "keyword": "斗罗大陆",
     "total": 87,
     "alive": 86,
     "dead": 1,
-    "avgRate": "97.7",
-    "avgMs": 340,
+    "avgRate": "97.6",
+    "avgMs": 499,
     "days": 30
   },
   "stats": [
+    {
+      "name": "🎬🔅樱花资源ᴴ",
+      "api": "https://yhzy.cc/api.php/provide/vod",
+      "detail": "https://yhzy.cc",
+      "disabled": false,
+      "ok": 7,
+      "fail": 0,
+      "fail_streak": 0,
+      "successRate": "100.0%",
+      "trend": "✅✅✅✅✅-✅",
+      "searchStatus": "✅",
+      "ms": 756,
+      "status": "✅"
+    },
     {
       "name": "🎬360 资源",
       "api": "https://360zyzz.com/api.php/provide/vod",
@@ -22,7 +36,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 242,
+      "ms": 278,
       "status": "✅"
     },
     {
@@ -36,7 +50,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 501,
+      "ms": 1231,
       "status": "✅"
     },
     {
@@ -50,7 +64,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 319,
+      "ms": 109,
       "status": "✅"
     },
     {
@@ -58,13 +72,13 @@
       "api": "https://cdn.dzzyapi.com/api.php/provide/vod",
       "detail": "https://cdn.dzzyapi.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 136,
+      "ms": 210,
       "status": "✅"
     },
     {
@@ -78,7 +92,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 165,
+      "ms": 1098,
       "status": "✅"
     },
     {
@@ -92,7 +106,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 623,
+      "ms": 1489,
       "status": "✅"
     },
     {
@@ -100,13 +114,13 @@
       "api": "https://ffzy5.tv/api.php/provide/vod",
       "detail": "https://ffzy5.tv",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 296,
+      "ms": 2111,
       "status": "✅"
     },
     {
@@ -120,7 +134,7 @@
       "successRate": "96.7%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 239,
+      "ms": 882,
       "status": "✅"
     },
     {
@@ -134,21 +148,21 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 239,
+      "ms": 896,
       "status": "✅"
     },
     {
       "name": "🎬虎牙资源",
-      "api": "https://www.huyaapi.com/api.php/provide/vod/at/json",
+      "api": "https://www.huyaapi.com/api.php/provide/vod",
       "detail": "https://www.huyaapi.com",
       "disabled": false,
-      "ok": 3,
-      "fail": 0,
+      "ok": 26,
+      "fail": 1,
       "fail_streak": 0,
-      "successRate": "100.0%",
-      "trend": "-✅-✅--✅",
+      "successRate": "96.3%",
+      "trend": "-✅-✅✅-✅",
       "searchStatus": "✅",
-      "ms": 240,
+      "ms": 607,
       "status": "✅"
     },
     {
@@ -162,7 +176,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 90,
+      "ms": 503,
       "status": "✅"
     },
     {
@@ -170,27 +184,27 @@
       "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
       "detail": "http://154.219.117.232:9981",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "不匹配",
-      "ms": 440,
+      "ms": 662,
       "status": "✅"
     },
     {
       "name": "🎬金鹰点播",
-      "api": "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json",
+      "api": "https://jinyingzy.com/api.php/provide/vod",
       "detail": "https://jinyingzy.com",
       "disabled": false,
-      "ok": 6,
-      "fail": 0,
+      "ok": 20,
+      "fail": 4,
       "fail_streak": 0,
-      "successRate": "100.0%",
-      "trend": "✅✅✅✅-✅✅",
+      "successRate": "83.3%",
+      "trend": "---✅--✅",
       "searchStatus": "✅",
-      "ms": 66,
+      "ms": 535,
       "status": "✅"
     },
     {
@@ -204,7 +218,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 178,
+      "ms": 177,
       "status": "✅"
     },
     {
@@ -218,7 +232,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 810,
+      "ms": 925,
       "status": "✅"
     },
     {
@@ -232,7 +246,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 779,
+      "ms": 965,
       "status": "✅"
     },
     {
@@ -240,13 +254,13 @@
       "api": "https://maoyanzy.com/api.php/provide/vod",
       "detail": "https://maoyanzy.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 1000,
+      "ms": 709,
       "status": "✅"
     },
     {
@@ -260,7 +274,7 @@
       "successRate": "90.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "无结果",
-      "ms": 972,
+      "ms": 1295,
       "status": "✅"
     },
     {
@@ -274,7 +288,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 359,
+      "ms": 1066,
       "status": "✅"
     },
     {
@@ -288,7 +302,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 154,
+      "ms": 950,
       "status": "✅"
     },
     {
@@ -296,13 +310,13 @@
       "api": "https://cj.rycjapi.com/api.php/provide/vod",
       "detail": "https://www.ryzyw.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 1037,
+      "ms": 1048,
       "status": "✅"
     },
     {
@@ -316,7 +330,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 160,
+      "ms": 231,
       "status": "✅"
     },
     {
@@ -328,9 +342,9 @@
       "fail": 1,
       "fail_streak": 0,
       "successRate": "96.4%",
-      "trend": "-✅-✅✅✅✅",
+      "trend": "✅-✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 399,
+      "ms": 690,
       "status": "✅"
     },
     {
@@ -344,7 +358,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 74,
+      "ms": 53,
       "status": "✅"
     },
     {
@@ -352,13 +366,13 @@
       "api": "https://taopianapi.com/cjapi/mc10/vod/json.html",
       "detail": "https://www.taopianzy.com/help.html",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 358,
+      "ms": 321,
       "status": "✅"
     },
     {
@@ -366,13 +380,13 @@
       "api": "https://tyyszyapi.com/api.php/provide/vod",
       "detail": "https://tyyszyapi.com",
       "disabled": false,
-      "ok": 3,
+      "ok": 4,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
-      "trend": "-✅---✅✅",
+      "trend": "✅---✅✅✅",
       "searchStatus": "❌",
-      "ms": 215,
+      "ms": 216,
       "status": "✅"
     },
     {
@@ -380,13 +394,13 @@
       "api": "https://yonghu.ffzyapi8.com/api.php/provide/vod/from/ffm3u8/at/json",
       "detail": "https://yonghu.ffzyapi8.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 806,
+      "ms": 201,
       "status": "✅"
     },
     {
@@ -400,7 +414,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "不匹配",
-      "ms": 110,
+      "ms": 228,
       "status": "✅"
     },
     {
@@ -414,7 +428,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "不匹配",
-      "ms": 87,
+      "ms": 100,
       "status": "✅"
     },
     {
@@ -422,13 +436,13 @@
       "api": "https://api.wsyzy.net/api.php/provide/vod",
       "detail": "https://api.wsyzy.net",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 157,
+      "ms": 228,
       "status": "✅"
     },
     {
@@ -442,7 +456,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 189,
+      "ms": 553,
       "status": "✅"
     },
     {
@@ -456,21 +470,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 173,
-      "status": "✅"
-    },
-    {
-      "name": "🎬樱花资源",
-      "api": "https://m3u8.apiyhzy.com/api.php/provide/vod",
-      "detail": "https://yhzy.cc",
-      "disabled": false,
-      "ok": 24,
-      "fail": 0,
-      "fail_streak": 0,
-      "successRate": "100.0%",
-      "trend": "------✅",
-      "searchStatus": "❌",
-      "ms": 260,
+      "ms": 197,
       "status": "✅"
     },
     {
@@ -484,7 +484,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 602,
+      "ms": 449,
       "status": "✅"
     },
     {
@@ -498,7 +498,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "不匹配",
-      "ms": 155,
+      "ms": 219,
       "status": "✅"
     },
     {
@@ -512,7 +512,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "不匹配",
-      "ms": 54,
+      "ms": 33,
       "status": "✅"
     },
     {
@@ -520,13 +520,13 @@
       "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8",
       "detail": "https://ikunzyapi.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 122,
+      "ms": 215,
       "status": "✅"
     },
     {
@@ -540,7 +540,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 206,
+      "ms": 204,
       "status": "✅"
     },
     {
@@ -548,13 +548,13 @@
       "api": "https://api.okzyw.net/api.php/provide/vod",
       "detail": "https://okzyw.cc/index.php/label/help.html",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 169,
+      "ms": 175,
       "status": "✅"
     },
     {
@@ -568,7 +568,7 @@
       "successRate": "96.7%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 101,
+      "ms": 235,
       "status": "✅"
     },
     {
@@ -582,7 +582,7 @@
       "successRate": "96.7%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 420,
+      "ms": 296,
       "status": "✅"
     },
     {
@@ -596,7 +596,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "无结果",
-      "ms": 370,
+      "ms": 821,
       "status": "✅"
     },
     {
@@ -610,7 +610,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 131,
+      "ms": 178,
       "status": "✅"
     },
     {
@@ -622,9 +622,9 @@
       "fail": 1,
       "fail_streak": 0,
       "successRate": "96.7%",
-      "trend": "✅✅❌✅✅✅✅",
+      "trend": "✅❌✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 180,
+      "ms": 240,
       "status": "✅"
     },
     {
@@ -638,7 +638,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "无结果",
-      "ms": 216,
+      "ms": 225,
       "status": "✅"
     },
     {
@@ -652,7 +652,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 87,
+      "ms": 33,
       "status": "✅"
     },
     {
@@ -666,7 +666,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "无结果",
-      "ms": 207,
+      "ms": 284,
       "status": "✅"
     },
     {
@@ -680,7 +680,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 187,
+      "ms": 191,
       "status": "✅"
     },
     {
@@ -694,7 +694,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 239,
+      "ms": 203,
       "status": "✅"
     },
     {
@@ -708,7 +708,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 530,
+      "ms": 570,
       "status": "✅"
     },
     {
@@ -716,13 +716,13 @@
       "api": "https://hhzyapi.com/api.php/provide/vod/from/hhm3u8/at/json",
       "detail": "https://hhzyapi.com",
       "disabled": false,
-      "ok": 5,
+      "ok": 6,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
-      "trend": "✅--✅✅✅✅",
+      "trend": "--✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 291,
+      "ms": 263,
       "status": "✅"
     },
     {
@@ -736,7 +736,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 750,
+      "ms": 958,
       "status": "✅"
     },
     {
@@ -750,7 +750,7 @@
       "successRate": "90.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 79,
+      "ms": 88,
       "status": "✅"
     },
     {
@@ -758,13 +758,13 @@
       "api": "https://jyzyapi.com/provide/vod/from/jinyingm3u8/at/json",
       "detail": "https://jyzyapi.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 68,
+      "ms": 101,
       "status": "✅"
     },
     {
@@ -778,7 +778,7 @@
       "successRate": "96.7%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 836,
+      "ms": 763,
       "status": "✅"
     },
     {
@@ -786,13 +786,13 @@
       "api": "https://apilj.com/api.php/provide/vod",
       "detail": "https://apilj.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 826,
+      "ms": 894,
       "status": "✅"
     },
     {
@@ -806,7 +806,7 @@
       "successRate": "96.7%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 955,
+      "ms": 1029,
       "status": "✅"
     },
     {
@@ -820,7 +820,7 @@
       "successRate": "96.7%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 107,
+      "ms": 625,
       "status": "✅"
     },
     {
@@ -834,7 +834,21 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 299,
+      "ms": 391,
+      "status": "✅"
+    },
+    {
+      "name": "🔞森林资源",
+      "api": "https://beiyong.slapibf.com/api.php/provide/vod",
+      "detail": "https://slapibf.com",
+      "disabled": false,
+      "ok": 25,
+      "fail": 0,
+      "fail_streak": 0,
+      "successRate": "100.0%",
+      "trend": "----✅-✅",
+      "searchStatus": "✅",
+      "ms": 292,
       "status": "✅"
     },
     {
@@ -848,7 +862,7 @@
       "successRate": "90.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 955,
+      "ms": 1001,
       "status": "✅"
     },
     {
@@ -862,7 +876,21 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 887,
+      "ms": 949,
+      "status": "✅"
+    },
+    {
+      "name": "🔞杏吧资源",
+      "api": "https://xingba222.com/api.php/provide/vod",
+      "detail": "https://xingba111.com",
+      "disabled": false,
+      "ok": 25,
+      "fail": 0,
+      "fail_streak": 0,
+      "successRate": "100.0%",
+      "trend": "✅✅----✅",
+      "searchStatus": "✅",
+      "ms": 588,
       "status": "✅"
     },
     {
@@ -874,9 +902,9 @@
       "fail": 1,
       "fail_streak": 0,
       "successRate": "96.7%",
-      "trend": "✅✅❌✅✅✅✅",
+      "trend": "✅❌✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 116,
+      "ms": 186,
       "status": "✅"
     },
     {
@@ -884,13 +912,13 @@
       "api": "https://www.ckzy1.com/api.php/provide/vod",
       "detail": "https://www.ckzy1.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "无结果",
-      "ms": 94,
+      "ms": 136,
       "status": "✅"
     },
     {
@@ -904,7 +932,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 57,
+      "ms": 27,
       "status": "✅"
     },
     {
@@ -912,13 +940,13 @@
       "api": "https://dadiapi.com/api.php/provide/vod",
       "detail": "-",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 915,
+      "ms": 986,
       "status": "✅"
     },
     {
@@ -926,13 +954,13 @@
       "api": "https://hsckzy888.com/api.php/provide/vod",
       "detail": "-",
       "disabled": false,
-      "ok": 5,
+      "ok": 6,
       "fail": 1,
       "fail_streak": 0,
-      "successRate": "83.3%",
-      "trend": "-✅✅❌✅✅✅",
+      "successRate": "85.7%",
+      "trend": "✅✅❌✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 81,
+      "ms": 88,
       "status": "✅"
     },
     {
@@ -940,27 +968,13 @@
       "api": "https://jyzyapi.com/provide/vod",
       "detail": "-",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 67,
-      "status": "✅"
-    },
-    {
-      "name": "森林资源",
-      "api": "https://slapibf.com/api.php/provide/vod",
-      "detail": "https://slapibf.com",
-      "disabled": false,
-      "ok": 5,
-      "fail": 0,
-      "fail_streak": 0,
-      "successRate": "100.0%",
-      "trend": "-✅✅✅✅-✅",
-      "searchStatus": "✅",
-      "ms": 326,
+      "ms": 85,
       "status": "✅"
     },
     {
@@ -974,21 +988,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 214,
-      "status": "✅"
-    },
-    {
-      "name": "杏吧资源",
-      "api": "https://xingba111.com/api.php/provide/vod",
-      "detail": "-",
-      "disabled": false,
-      "ok": 5,
-      "fail": 0,
-      "fail_streak": 0,
-      "successRate": "100.0%",
-      "trend": "✅--✅✅✅✅",
-      "searchStatus": "✅",
-      "ms": 294,
+      "ms": 383,
       "status": "✅"
     },
     {
@@ -996,13 +996,13 @@
       "api": "https://www.gdlsp.com/api/json.php",
       "detail": "https://www.gdlsp.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 155,
+      "ms": 621,
       "status": "✅"
     },
     {
@@ -1010,13 +1010,13 @@
       "api": "https://www.xrbsp.com/api/json.php",
       "detail": "https://www.xrbsp.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "无结果",
-      "ms": 169,
+      "ms": 259,
       "status": "✅"
     },
     {
@@ -1024,13 +1024,13 @@
       "api": "https://api.souavzy.vip/api.php/provide/vod",
       "detail": "https://api.souavzy.vip",
       "disabled": false,
-      "ok": 4,
+      "ok": 5,
       "fail": 1,
       "fail_streak": 0,
-      "successRate": "80.0%",
-      "trend": "--✅✅✅❌✅",
+      "successRate": "83.3%",
+      "trend": "-✅✅✅❌✅✅",
       "searchStatus": "✅",
-      "ms": 254,
+      "ms": 362,
       "status": "✅"
     },
     {
@@ -1038,13 +1038,13 @@
       "api": "https://www.iqiyizyapi.com/api.php/provide/vod",
       "detail": "-",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 633,
+      "ms": 2953,
       "status": "✅"
     },
     {
@@ -1052,13 +1052,13 @@
       "api": "https://api.1080zyku.com/inc/api_mac10.php",
       "detail": "https://api.1080zyku.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 635,
+      "ms": 579,
       "status": "✅"
     },
     {
@@ -1066,13 +1066,13 @@
       "api": "https://360zy.com/api.php/provide/vod",
       "detail": "https://360zy.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 840,
+      "ms": 395,
       "status": "✅"
     },
     {
@@ -1081,12 +1081,12 @@
       "detail": "-",
       "disabled": false,
       "ok": 0,
-      "fail": 7,
-      "fail_streak": 7,
+      "fail": 8,
+      "fail_streak": 8,
       "successRate": "0.0%",
       "trend": "❌❌❌❌❌❌❌",
       "searchStatus": "❌",
-      "ms": 13,
+      "ms": 20,
       "status": "🚨"
     },
     {
@@ -1094,13 +1094,13 @@
       "api": "https://cj.ffzyapi.com/api.php/provide/vod",
       "detail": "https://cj.ffzyapi.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 394,
+      "ms": 380,
       "status": "✅"
     },
     {
@@ -1108,13 +1108,13 @@
       "api": "https://jyzyapi.com/api.php/provide/vod",
       "detail": "https://jyzyapi.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 61,
+      "ms": 72,
       "status": "✅"
     },
     {
@@ -1122,13 +1122,13 @@
       "api": "https://api.niuniuzy.me/api.php/provide/vod",
       "detail": "https://api.niuniuzy.me",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 179,
+      "ms": 185,
       "status": "✅"
     },
     {
@@ -1136,13 +1136,13 @@
       "api": "https://sdzyapi.com/api.php/provide/vod",
       "detail": "https://sdzyapi.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 216,
+      "ms": 232,
       "status": "✅"
     },
     {
@@ -1150,13 +1150,13 @@
       "api": "https://api.1080zyku.com/inc/apijson.php",
       "detail": "https://api.1080zyku.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 848,
+      "ms": 226,
       "status": "✅"
     },
     {
@@ -1164,13 +1164,13 @@
       "api": "https://api.wujinapi.net/api.php/provide/vod",
       "detail": "-",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "不匹配",
-      "ms": 217,
+      "ms": 206,
       "status": "✅"
     },
     {
@@ -1178,13 +1178,13 @@
       "api": "http://zuidazy.me/api.php/provide/vod",
       "detail": "http://zuidazy.me",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "不匹配",
-      "ms": 137,
+      "ms": 167,
       "status": "✅"
     },
     {
@@ -1198,7 +1198,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "无结果",
-      "ms": 88,
+      "ms": 99,
       "status": "✅"
     },
     {
@@ -1206,13 +1206,13 @@
       "api": "https://api.ukuapi.com/api.php/provide/vod",
       "detail": "https://api.ukuapi.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 125,
+      "ms": 93,
       "status": "✅"
     },
     {
@@ -1220,13 +1220,13 @@
       "api": "https://api.wujinapi.cc/api.php/provide/vod",
       "detail": "-",
       "disabled": false,
-      "ok": 7,
+      "ok": 8,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "不匹配",
-      "ms": 204,
+      "ms": 202,
       "status": "✅"
     }
   ]
