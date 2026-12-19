@@ -95,7 +95,7 @@ https://github.com/tel9980/LunaTV-config
 **健康门禁**：可用源数低于「上次的 80%」或「60 个」时，本轮**不写文件、不部署**，CI 直接失败并自动开 issue。
 **失败通知**：CI 失败会在这个仓库自动开（或评论）一个「🚨 定时构建失败」的 issue。
 
-除日更外还有两个独立周更：**阅读书源**每周日 02:00（`books-weekly.yml`，写 KV）、**直播源**每周日/周三 03:00（`live-weekly.yml`，产物进仓库并重新部署）。这两个都刻意不挂 `push` 触发——本仓库的 `paths` 过滤实测从不命中，且它们的上游下载量大，不该跟着每次提交跑。
+除日更外还有三个独立周更：**阅读书源**每周日 02:00（`books-weekly.yml`，写 KV）、**直播源**每周日/周三 03:00（`live-weekly.yml`，产物进仓库并重新部署）、**洛雪聚合音源（路线 B）**每周日 02:30（`lx-weekly.yml`，构建 `lx.js` 并自行部署整站，在线导入地址 `https://hy.663.de5.net/lx/lx.js`；详见 [lx/README.md](./lx/README.md)）。这三个都刻意不挂 `push` 触发——本仓库的 `paths` 过滤实测从不命中，且它们的上游下载量大，不该跟着每次提交跑。
 
 ## 部署备忘（踩过的坑）
 
@@ -135,9 +135,9 @@ https://<你的域名>/?url=https://ikunzyapi.com/api.php/provide/vod/
 
 使用 `?source=` 参数选择不同的资源配置：
 
-- **`source=jin18`** - 精简版（31个资源，仅普通内容）
-- **`source=jingjian`** - 精简+成人版（61个资源）
-- **`source=full`** - 完整版（88个资源，**默认**）
+- **`source=jin18`** - 精简版（仅普通内容）
+- **`source=jingjian`** - 精简+成人版
+- **`source=full`** - 完整版（**默认**）
 
 ### 3. 统一的 format 参数
 
@@ -336,7 +336,7 @@ https://<你的域名>/?format=3&source=full
 - **代理替换逻辑**：如果 JSON 中 `api` 字段已包含 `?url=` 前缀，会先去掉旧前缀，再加上新前缀。
 - **Base58 输出**：适合直接作为订阅链接在支持该格式的客户端中使用。
 - **配置源更新**：配置源来自 GitHub，内容会定期更新。Worker 会缓存 7200 秒（2小时）。
-- **超时设置**：默认请求超时时间为 6 秒，超时后会返回错误信息。
+- **超时设置**：默认请求超时时间为 9 秒，超时后会返回错误信息。
 - **CORS 支持**：已启用完整的 CORS 支持，可直接在前端应用中调用。
 
 ---   
@@ -365,7 +365,7 @@ const JSON_SOURCES = {
 找到以下代码并修改超时毫秒数：
 
 ```jsx
-const timeoutId = setTimeout(() => controller.abort(), 6000) // 改为其他值
+const timeoutId = setTimeout(() => controller.abort(), 9000) // 与服务默认一致，可按需调整
 ```
 
 ### 添加访问日志

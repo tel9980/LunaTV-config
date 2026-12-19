@@ -10,7 +10,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: live-weekly
+  # P1-CI：与 build-check-encode / lx-weekly 共享锁，避免周六晚三个 workflow 同时 push+部署互相覆盖
+  group: production-deploy
   cancel-in-progress: false
 
 jobs:
@@ -52,7 +53,7 @@ jobs:
           CH=$(node -p 'require("./live-meta.json").counts.channels')
           GRP=$(node -p 'require("./live-meta.json").counts.groups')
           git commit -m "直播源周更：${CH} 个频道 / ${GRP} 个分组 [skip ci]"
-          git pull --rebase --autostash origin main || true
+          git pull --rebase --autostash origin main
           git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:main
 
       # 直播源是静态资产，不写 KV；提交完立即重新部署，不然要等第二天的日更
@@ -62,10 +63,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "⚠️ 未配置 CLOUDFLARE_API_TOKEN，跳过部署"
-            exit 0
-          fi
+          # P1-CI：secret 缺失必须失败，杜绝「全绿但线上长期不更新」的假绿
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "❌ 缺 CLOUDFLARE_API_TOKEN"; exit 1; }
           rm -rf dist && mkdir -p dist
           cp CORSAPI/_worker.js dist/_worker.js
           cp jin18.json jingjian.json LunaTV-config.json meta.json proxy-allowlist.json dist/
@@ -73,7 +72,7 @@ jobs:
           if [ -e lx.js ]; then cp lx.js dist/lx.js; fi
           cp live.m3u live.txt live-meta.json dist/
           ls -l dist/
-          npx --yes wrangler@3 pages deploy dist \
+          npx --yes wrangler@3.114.1 pages deploy dist \
             --project-name=lunatv-config-api \
             --branch=main \
             --commit-dirty=true

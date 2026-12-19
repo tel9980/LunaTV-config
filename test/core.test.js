@@ -1,7 +1,10 @@
 // test/core.test.js —— node:test，零依赖：node --test test/
 const test = require('node:test')
 const assert = require('node:assert')
-const { cleanApi, norm, hostOf, isAdultName, dedupeNameKey } = require('../lib/core')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const { cleanApi, norm, hostOf, isAdultName, dedupeNameKey, atomicWriteFileSync } = require('../lib/core')
 const { buildVariants } = require('../lib/variants')
 
 test('cleanApi 去掉 ?url= 包装与尾斜杠', () => {
@@ -26,6 +29,17 @@ test('isAdultName 只做初筛，命中常见命名', () => {
   assert.ok(isAdultName('福利社'))          // 不带前缀也要能抓
   assert.ok(!isAdultName('🎬天涯影视'))
   assert.ok(!isAdultName('TV-最大点播'))
+})
+
+test('统一成人词表：core/books/live 三管线都拦得住并集内的新词', () => {
+  const { isAdult: isAdultBook } = require('../lib/books')
+  const { isAdultLive } = require('../lib/live')
+  // 这些词以前只在某一管线的词表里，其余管线会漏判进 /sfw
+  for (const word of ['18+资源', '里番站', '工口漫画', '蜜桃影视']) {
+    assert.ok(isAdultName(word + '资源'), 'core 漏判 ' + word)
+    assert.ok(isAdultBook({ bookSourceName: word, bookSourceGroup: '综合' }), 'books 漏判 ' + word)
+    assert.ok(isAdultLive({ name: word, group: '综合' }), 'live 漏判 ' + word)
+  }
 })
 
 test('dedupeNameKey 忽略前缀/emoji，用于同名换域名去重', () => {
@@ -71,4 +85,41 @@ test('buildVariants：白名单包含 api 与 detail 的主机', () => {
 test('buildVariants：空配置要抛错', () => {
   assert.throws(() => buildVariants({}, []))
   assert.throws(() => buildVariants(null, []))
+})
+
+test('atomicWriteFileSync：写入后目标存在且无残留 .tmp 文件', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atomic-write-'))
+  const target = path.join(dir, 'data.json')
+  atomicWriteFileSync(target, '{"ok":true}\n', 'utf8')
+  assert.equal(fs.readFileSync(target, 'utf8'), '{"ok":true}\n')
+  // 覆盖写也要干净
+  atomicWriteFileSync(target, '{"ok":false}\n', 'utf8')
+  assert.equal(fs.readFileSync(target, 'utf8'), '{"ok":false}\n')
+  const leftovers = fs.readdirSync(dir).filter((f) => f.includes('.tmp.'))
+  assert.deepEqual(leftovers, [])
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('fetchRaw：insecure 语义正确——默认严格校验、opt-in 才允许降级', async () => {
+  const { fetchRaw } = require('../lib/core')
+  // 起一个本地 HTTP 服务（HTTP 无证书校验，但可验证 insecure 标记恒为 false）。
+  // 关键断言：默认请求与显式 insecure:true 都不该把普通 HTTP 请求标成 insecure。
+  const http = require('node:http')
+  const server = http.createServer((_req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/plain' })
+    res.end('ok')
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const port = server.address().port
+  try {
+    const r1 = await fetchRaw(`http://127.0.0.1:${port}/`, { timeout: 3000 })
+    assert.equal(r1.ok, true)
+    assert.equal(r1.insecure, false, '默认请求不应标 insecure')
+    const r2 = await fetchRaw(`http://127.0.0.1:${port}/`, { timeout: 3000, insecure: true })
+    assert.equal(r2.ok, true)
+    // opt-in 生效：insecure 标记为 true。旧代码因布尔倒置会恒返回 false，这条断言能抓住回归。
+    assert.equal(r2.insecure, true, '显式 insecure:true 应生效（旧逻辑会错误地恒为 false）')
+  } finally {
+    server.close()
+  }
 })

@@ -21,7 +21,8 @@ const readJSON = (p, fallback) => {
     return fallback
   }
 }
-const writeJSON = (p, obj) => fs.writeFileSync(p, JSON.stringify(obj, null, 2) + '\n', 'utf8')
+const { atomicWriteFileSync } = require('./lib/core')
+const writeJSON = (p, obj) => atomicWriteFileSync(p, JSON.stringify(obj, null, 2) + '\n', 'utf8')
 
 const full = readJSON(path.join(ROOT, 'LunaTV-config.json'), null)
 const adultList = readJSON(path.join(ROOT, 'adult.json'), { adult: [] }).adult || []
@@ -53,6 +54,7 @@ const meta = {
   generatedAtCST: new Date(Date.now() + 8 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 19) + ' CST',
   cache_time: full.cache_time || 7200,
   counts: v.counts,
+  ...(typeof full.upstream_ok === 'number' ? { upstream_ok: full.upstream_ok } : {}),
   semantics: {
     sfw: '无 18+（= jin18）',
     jin18: '无 18+',

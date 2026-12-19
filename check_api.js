@@ -7,6 +7,7 @@
 const fs = require('fs')
 const path = require('path')
 const axios = require('axios')
+const { atomicWriteFileSync } = require('./lib/core')
 
 const CONFIG_PATH = path.join(__dirname, 'LunaTV-config.json')
 const REPORT_PATH = path.join(__dirname, 'report.md')
@@ -59,11 +60,15 @@ async function probeOnce(api, ok) {
     const started = Date.now()
     try {
       const res = await axios.get(api, { timeout: TIMEOUT_MS })
+      // P1-6b：与 aggregate.js 探活口径统一——必须 200 + 合法 JSON 对象 + 非空 list。
+      // 旧逻辑只判 status===200，把返回 200 的错误页/空数据记成可用，README 与 /health 失真。
+      const data = res.data
+      const hasList = data && typeof data === 'object' && Array.isArray(data.list) && data.list.length > 0
       return {
-        ok: res.status === 200,
+        ok: res.status === 200 && hasList,
         ms: Date.now() - started,
         status: res.status,
-        body: res.data,
+        body: data,
       }
     } catch (e) {
       if (attempt < MAX_RETRY) await delay(RETRY_DELAY_MS)
@@ -128,13 +133,18 @@ const queueRun = (tasks, limit) => {
   const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)
   history = history.filter((d) => d.date !== today)
   history.push({ date: today, keyword: SEARCH_KEYWORD, results: todayResults })
-  if (history.length > MAX_DAYS) history = history.slice(-MAX_DAYS)
+  // P1-6：按「自然日」裁剪而非按条数。旧逻辑 slice(-30) 在缺测月份会把
+  // 相隔半年的 30 条拼成「30 天历史」，成功率把不同日期混算，无法真正追溯。
+  const cutoff = new Date(Date.now() - MAX_DAYS * 24 * 3600 * 1000 + 8 * 3600 * 1000).toISOString().slice(0, 10)
+  history = history.filter((d) => d.date >= cutoff)
 
   // 统计
   const stats = []
   for (const { name, api, detail, disabled } of apiEntries) {
     const st = { name, api, detail, disabled, ok: 0, fail: 0, fail_streak: 0, successRate: '-', trend: '', searchStatus: '-', ms: 0, status: '❌' }
     for (const day of history) {
+      // P1-6：只统计与本次搜索关键字同口径的历史记录，避免「你好」与「斗罗大陆」混算。
+      if (day.keyword && day.keyword !== SEARCH_KEYWORD) continue
       const rec = day.results.find((x) => x.api === api)
       if (!rec) continue
       if (rec.success) st.ok++
@@ -142,6 +152,7 @@ const queueRun = (tasks, limit) => {
     }
     let streak = 0
     for (let i = history.length - 1; i >= 0; i--) {
+      if (history[i].keyword && history[i].keyword !== SEARCH_KEYWORD) continue
       const rec = history[i].results.find((x) => x.api === api)
       if (!rec) continue
       if (rec.success) break
@@ -150,7 +161,7 @@ const queueRun = (tasks, limit) => {
     st.fail_streak = streak
     const total = st.ok + st.fail
     st.successRate = total > 0 ? ((st.ok / total) * 100).toFixed(1) + '%' : '-'
-    st.trend = history.slice(-7).map((day) => {
+    st.trend = history.filter((d) => !d.keyword || d.keyword === SEARCH_KEYWORD).slice(-7).map((day) => {
       const r = day.results.find((x) => x.api === api)
       return r ? (r.success ? '✅' : '❌') : '-'
     }).join('')
@@ -184,17 +195,18 @@ const queueRun = (tasks, limit) => {
   let md = `# 源接口健康检测报告\n\n`
   md += `最近更新时间：${nowCST} ｜ 检测关键词：${SEARCH_KEYWORD}\n\n`
   md += `**总源数:** ${summary.total} ｜ **本次可用:** ${summary.alive} ｜ **平均可用率:** ${summary.avgRate}% ｜ **平均延迟:** ${summary.avgMs}ms\n\n`
+  md += `> 口径说明：「本次可用 / 平均可用率」只统计 API 探活连通（status=200 且返回非空 list），**不含搜索命中质量**；搜索能力请看「搜索」列（近 ${MAX_DAYS} 天同关键词「${SEARCH_KEYWORD}」口径）。\n\n`
   md += '| 状态 | 资源名称 | 地址 | API | 搜索 | 延迟 | 成功 | 失败 | 成功率 | 最近7天 |\n'
   md += '|------|---------|-----|-----|------|-----:|-----:|-----:|-------:|---------|\n'
   for (const s of sorted) {
     const detailLink = s.detail.startsWith('http') ? `[Link](${s.detail})` : s.detail
     md += `| ${s.status} | ${s.name} | ${detailLink} | [Link](${s.api}) | ${s.searchStatus} | ${s.ms}ms | ${s.ok} | ${s.fail} | ${s.successRate} | ${s.trend} |\n`
   }
-  md += `\n> 历史检测数据见 [report-history.json](./report-history.json)（保留 ${MAX_DAYS} 天）\n`
+  md += `\n> 历史检测数据见 [report-history.json](./report-history.json)（保留最近 ${MAX_DAYS} 个自然日，按检测关键词分口径统计）\n`
 
-  fs.writeFileSync(REPORT_PATH, md, 'utf-8')
-  fs.writeFileSync(HISTORY_PATH, JSON.stringify(history), 'utf-8')
-  fs.writeFileSync(STATS_PATH, JSON.stringify({ summary, stats }, null, 2) + '\n', 'utf-8')
+  atomicWriteFileSync(REPORT_PATH, md, 'utf-8')
+  atomicWriteFileSync(HISTORY_PATH, JSON.stringify(history), 'utf-8')
+  atomicWriteFileSync(STATS_PATH, JSON.stringify({ summary, stats }, null, 2) + '\n', 'utf-8')
   console.log(`📄 报告已生成：${path.basename(REPORT_PATH)} / ${path.basename(STATS_PATH)} / ${path.basename(HISTORY_PATH)}`)
   console.log(`   可用 ${summary.alive}/${summary.total}，平均延迟 ${summary.avgMs}ms`)
 })().catch((e) => {

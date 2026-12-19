@@ -195,13 +195,25 @@ let allowCache = { at: 0, hosts: null }
 async function allowedHosts(env) {
   if (allowCache.hosts && Date.now() - allowCache.at < 600000) return allowCache.hosts
   const j = await assetJSON(env, 'proxy-allowlist.json')
-  const hosts = new Set(Array.isArray(j && j.hosts) ? j.hosts : [])
+  // P0-1：白名单加载失败/为空必须 fail-closed。
+  // 旧代码返回空 Set，下面 `hosts.size &&` 会跳过校验，等于开放代理 + SSRF。
+  const list = Array.isArray(j && j.hosts)
+    ? j.hosts.map(x => String(x).toLowerCase().trim()).filter(Boolean)
+    : []
+  if (!list.length) throw new Error('proxy allowlist unavailable')
+  const hosts = new Set(list)
   allowCache = { at: Date.now(), hosts }
   return hosts
 }
 function hostAllowed(host, hosts) {
-  const h = String(host || '').toLowerCase()
+  // P1-1：只接受域名形态（禁止 IP/裸端口/空），并统一去尾点后比较。
+  let h = String(host || '').toLowerCase().replace(/\.$/, '')
   if (!h) return false
+  // 带端口时只放行 80/443，杜绝代理打到本地高端口服务
+  const pm = h.match(/:(\d+)$/)
+  if (pm && !['80', '443'].includes(pm[1])) return false
+  if (pm) h = h.slice(0, -pm[0].length)
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(h)) return false // IPv4 字面量一律拒
   if (hosts.has(h)) return true
   for (const x of hosts) {
     if (h === x || h.endsWith('.' + x)) return true
@@ -209,12 +221,34 @@ function hostAllowed(host, hosts) {
   return false
 }
 
+// P0-2：跟随重定向时逐跳校验，防止 302 到 169.254.169.254 / 127.0.0.1 绕过白名单。
+const MAX_REDIRECTS = 3
+function assertSafeTarget(target, hosts) {
+  if (!hostAllowed(target.hostname, hosts)) {
+    return errorResponse('Host not in allowlist', {
+      host: target.hostname,
+      hint: '本服务只代理清单内已知采集站的接口，不再提供通用开放代理',
+    }, 403)
+  }
+  return null
+}
+
 // ---------- 主入口 ----------
 async function handleRequest(request, env) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_HEADERS })
+  // P1-7：顶层统一方法门禁。除代理（GET/HEAD）与 OPTIONS 外，所有路由只接受 GET/HEAD，
+  // 避免 POST/PUT/DELETE 落到订阅/静态路由造成意外写入面。
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response(null, {
+      status: 405,
+      headers: { ...CORS_HEADERS, Allow: 'GET, HEAD, OPTIONS' },
+    })
+  }
 
   const reqUrl = new URL(request.url)
   const pathname = reqUrl.pathname
+  // P1-3：URL 只用 searchParams 的标准解析结果，不再用正则二次 decodeURIComponent，
+  // 避免「校验用 A、fetch 用 B」的双重编码绕过。
   const targetUrlParam = reqUrl.searchParams.get('url')
   const formatParam = reqUrl.searchParams.get('format')
   const prefixParam = reqUrl.searchParams.get('prefix')
@@ -234,13 +268,19 @@ async function handleRequest(request, env) {
   if (pathname === '/lx/lx.js' || pathname === '/lx.js') {
     const assetRes = await asset(env, 'lx.js')
     if (assetRes) {
+      // P1-4：Pages 静态层会覆盖 max-age（实测 14400）。这里改成 no-cache +
+      // 透传 ETag/Last-Modified，让浏览器每次 revalidate、更新可即时生效。
+      const headers = new Headers()
+      for (const k of ['etag', 'last-modified']) {
+        const v = assetRes.headers.get(k)
+        if (v) headers.set(k, v)
+      }
+      headers.set('Content-Type', 'application/javascript; charset=utf-8')
+      headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
+      for (const [k, v] of Object.entries(CORS_HEADERS)) headers.set(k, v)
       return new Response(assetRes.body, {
         status: 200,
-        headers: {
-          'Content-Type': 'application/javascript; charset=utf-8',
-          'Cache-Control': 'public, max-age=3600',
-          ...CORS_HEADERS
-        }
+        headers,
       })
     }
     return errorResponse('lx.js not deployed', { hint: '把 dist/lx.js 放到 Pages 静态目录' }, 404)
@@ -281,7 +321,13 @@ async function handleRequest(request, env) {
 
   // 其它路径优先当作静态资产（如 README 截图），否则 404
   const fallback = await asset(env, direct)
-  if (fallback) return fallback
+  // P1-6：静态资产回退也要带 CORS/缓存头，不能裸奔原始 Response
+  if (fallback) {
+    return new Response(fallback.body, {
+      status: fallback.status,
+      headers: { ...CORS_HEADERS, 'Cache-Control': 'public, max-age=300' },
+    })
+  }
   return errorResponse('Not Found', { path: pathname }, 404)
 }
 
@@ -471,9 +517,9 @@ async function handleProxy(request, targetUrlParam, origin, env) {
   if (targetUrlParam.startsWith(origin)) return errorResponse('Loop detected', { url: targetUrlParam }, 400)
   if (!/^https?:\/\//i.test(targetUrlParam)) return errorResponse('Invalid target URL', { url: targetUrlParam }, 400)
 
-  const raw = request.url.match(/[?&]url=([^&]+(?:&.*)?)/)
-  const full = raw ? decodeURIComponent(raw[1]) : targetUrlParam
-
+  // P1-3：全链路统一用 searchParams 解析出的 targetUrlParam（已解码一次），
+  // 删掉旧的正则 + 二次 decodeURIComponent——那会让校验对象与 fetch 对象不一致。
+  const full = targetUrlParam
   let target
   try {
     target = new URL(full)
@@ -481,31 +527,59 @@ async function handleProxy(request, targetUrlParam, origin, env) {
     return errorResponse('Invalid URL', { url: full }, 400)
   }
 
-  const hosts = await allowedHosts(env)
-  if (hosts.size && !hostAllowed(target.hostname, hosts)) {
-    return errorResponse('Host not in allowlist', {
-      host: target.hostname,
-      hint: '本服务只代理清单内已知采集站的接口，不再提供通用开放代理',
-    }, 403)
+  let hosts
+  try {
+    hosts = await allowedHosts(env)
+  } catch (err) {
+    // fail-closed：白名单本身不可信时，拒绝所有代理请求而不是放行
+    return errorResponse('Allowlist unavailable', { message: err.message }, 503)
   }
+
+  let denied = assertSafeTarget(target, hosts)
+  if (denied) return denied
 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 9000)
+  let cur = target
   try {
-    const res = await fetch(target.toString(), {
-      method: request.method,
-      headers: { 'User-Agent': 'lunatv-config-api/2.0', Accept: '*/*' },
-      signal: controller.signal,
-      redirect: 'follow',
-    })
-    const headers = new Headers(CORS_HEADERS)
-    for (const [k, v] of res.headers) if (!EXCLUDE_HEADERS.has(k.toLowerCase())) headers.set(k, v)
-    return new Response(res.body, { status: res.status, headers })
+    for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+      const res = await fetch(cur.toString(), {
+        method: request.method,
+        headers: { 'User-Agent': 'lunatv-config-api/2.0', Accept: '*/*' },
+        signal: controller.signal,
+        redirect: 'manual',
+      })
+
+      const loc = res.status >= 300 && res.status < 400 ? res.headers.get('Location') : null
+      if (!loc) {
+        const headers = new Headers()
+        for (const [k, v] of res.headers) if (!EXCLUDE_HEADERS.has(k.toLowerCase())) headers.set(k, v)
+        for (const [k, v] of Object.entries(CORS_HEADERS)) headers.set(k, v) // CORS 头最后写回
+        return new Response(res.body, { status: res.status, headers })
+      }
+
+      if (hop === MAX_REDIRECTS) {
+        return errorResponse('Too many redirects', { url: cur.toString() }, 502)
+      }
+      let next
+      try {
+        next = new URL(loc, cur)
+      } catch (e) {
+        return errorResponse('Invalid redirect', { location: loc }, 502)
+      }
+      if (!/^https?:$/.test(next.protocol)) {
+        return errorResponse('Redirect protocol not allowed', { protocol: next.protocol }, 403)
+      }
+      denied = assertSafeTarget(next, hosts) // 每一跳都重新过白名单
+      if (denied) return denied
+      cur = next
+    }
   } catch (err) {
     return errorResponse('Proxy Error', { message: err.message || '代理请求失败', target: full }, 502)
   } finally {
     clearTimeout(timer)
   }
+  return errorResponse('Too many redirects', { url: cur.toString() }, 502)
 }
 
 // ---------- 订阅输出 ----------
@@ -649,4 +723,3 @@ function errorResponse(error, data = {}, status = 400) {
     headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS },
   })
 }
-

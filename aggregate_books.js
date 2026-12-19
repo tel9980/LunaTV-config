@@ -6,7 +6,7 @@
 //   - 更新频率低（周更即可），没必要每天跑
 const fs = require('fs')
 const crypto = require('crypto')
-const { fetchRaw } = require('./lib/core')
+const { fetchRaw, atomicWriteFileSync } = require('./lib/core')
 const { buildBookPacks } = require('./lib/books')
 
 // 上游：都是国内可直连的 raw 地址；某个挂了不影响其它
@@ -44,7 +44,7 @@ async function pull() {
 }
 
 function writeJSON(file, data) {
-  fs.writeFileSync(file, JSON.stringify(data) + '\n')
+  atomicWriteFileSync(file, JSON.stringify(data) + '\n')
 }
 
 ;(async () => {
@@ -91,7 +91,7 @@ function writeJSON(file, data) {
   } else {
     writeJSON('books-sfw.json', packs.sfw)
     writeJSON('books-full.json', packs.full)
-    fs.writeFileSync('books-meta.json', JSON.stringify(meta, null, 2) + '\n')
+    atomicWriteFileSync('books-meta.json', JSON.stringify(meta, null, 2) + '\n')
     console.log('\n已写入 books-sfw.json / books-full.json / books-meta.json')
   }
 

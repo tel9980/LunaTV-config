@@ -15,7 +15,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: lx-weekly
+  group: production-deploy
   cancel-in-progress: false
 
 jobs:
@@ -73,7 +73,7 @@ jobs:
             [ -e "$f" ] && cp "$f" dist/
           done
           ls -l dist/
-          npx --yes wrangler@3 pages deploy dist \
+          npx --yes wrangler@3.114.1 pages deploy dist \
             --project-name=lunatv-config-api \
             --branch=main --commit-dirty=true
 

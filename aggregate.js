@@ -43,7 +43,8 @@ const readJSON = (p, fallback) => {
     return fallback
   }
 }
-const writeJSON = (p, obj) => fs.writeFileSync(p, JSON.stringify(obj, null, 2) + '\n', 'utf8')
+const { atomicWriteFileSync } = require('./lib/core')
+const writeJSON = (p, obj) => atomicWriteFileSync(p, JSON.stringify(obj, null, 2) + '\n', 'utf8')
 
 // ---------- 探活 ----------
 function sepOf(api) {
@@ -157,6 +158,9 @@ async function collect() {
   if (local && local.api_site) console.log(`   本地清单    ${push('local', local.api_site)} 条`)
 
   // 上游
+  // P1-9：至少要有 2 个上游成功贡献数据；否则即使本地清单有内容也不写文件，
+  // 防止上游集体挂掉时把「本地 + 单一上游」误当成健康结果发布出去。
+  let upstreamOk = 0
   for (const up of UPSTREAMS) {
     const r = await fetchRaw(up.url, { timeout: 20000 })
     if (!r.ok || r.status !== 200) {
@@ -170,16 +174,20 @@ async function collect() {
     }
     const list = cfg.api_site || cfg.sites
     console.log(`   ${up.name.padEnd(11)} 贡献 ${push(up.name, list)} 条`)
+    upstreamOk++
+  }
+  if (upstreamOk < 2) {
+    throw new Error(`上游健康门禁失败：仅 ${upstreamOk}/${UPSTREAMS.length} 个上游成功贡献数据，本轮不写文件`)
   }
 
   console.log(`汇总 ${rawCount} 条 → 去重后 ${merged.size} 个唯一源`)
-  return { entries: [...merged.values()], poolSources }
+  return { entries: [...merged.values()], poolSources, upstreamOk }
 }
 
 // ---------- 主流程 ----------
 ;(async () => {
   console.log('⏳ 收集候选源...')
-  const { entries, poolSources } = await collect()
+  const { entries, poolSources, upstreamOk } = await collect()
 
   console.log(`⏳ 探活 ${entries.length} 个源（并发 ${CONCURRENCY}，搜索关键字「${KEYWORD}」）...`)
   const t0 = Date.now()
@@ -261,7 +269,8 @@ async function collect() {
   for (const s of alive) {
     api_site[s.key] = { name: s.name, api: s.api, detail: s.detail || '' }
   }
-  const out = { cache_time: 7200, api_site }
+  // P1-9：把上游成功数写进清单，让 build_variants 能带进 meta.json 供 /health 观察
+  const out = { cache_time: 7200, upstream_ok: upstreamOk, api_site }
 
   if (DRY_RUN) {
     console.log(`\n[--dry-run] 不写文件。可用 ${alive.length} 源，成人 ${adult.length} 条。`)

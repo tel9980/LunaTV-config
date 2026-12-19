@@ -6,7 +6,7 @@
 //   - 因此口径是「按频道名去重、每频道留一条最优地址」，宁可少不可乱
 const fs = require('fs')
 const crypto = require('crypto')
-const { fetchRaw, pool } = require('./lib/core')
+const { fetchRaw, pool, atomicWriteFileSync } = require('./lib/core')
 const { buildLive, toM3U, toTXT } = require('./lib/live')
 
 // 上游：都实测可直连。weight 越大越优先（同频道多个地址时选它）
@@ -103,9 +103,9 @@ async function pull() {
     console.log('\n[--dry-run] 不写文件')
     console.log('分组：' + built.groups.slice(0, 12).join(' / ') + (built.groups.length > 12 ? ' …' : ''))
   } else {
-    fs.writeFileSync('live.m3u', m3u)
-    fs.writeFileSync('live.txt', txt)
-    fs.writeFileSync('live-meta.json', JSON.stringify(meta, null, 2) + '\n')
+    atomicWriteFileSync('live.m3u', m3u)
+    atomicWriteFileSync('live.txt', txt)
+    atomicWriteFileSync('live-meta.json', JSON.stringify(meta, null, 2) + '\n')
     console.log('\n已写入 live.m3u / live.txt / live-meta.json')
   }
 
