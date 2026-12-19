@@ -84,7 +84,8 @@ https://github.com/tel9980/LunaTV-config
 每天北京时间 01:00 由 GitHub Actions 跑一轮：
 
 ```
-5 个上游清单 → 合并去重 → 逐个探活（?ac=videolist 优先）
+5 个上游清单 → 上游健康门禁（≥2 个上游成功才继续）
+   → 合并去重 → 逐个探活（?ac=videolist 优先）
    → 更新源池 sources-pool.json / 成人清单 adult.json
    → 健康门禁检查 → 派生 jingjian/jin18/meta/白名单
    → Base58 编码 → 健康报告 → 提交 → 部署 Cloudflare Pages
@@ -92,7 +93,9 @@ https://github.com/tel9980/LunaTV-config
 
 **探活口径**：以客户端真实请求为准（先 `?ac=videolist`，失败再裸请求）；**返回空 `list` 视为不可用**。
 **抖动保护**：有历史成功记录的源，连续失败 3 次才从清单剔除；被剔除的源留在 `sources-pool.json` 里，恢复后自动回归。
+**上游门禁**：少于 2 个上游成功贡献数据时直接失败；本轮所有上游写入走「临时文件 + 原子改名」，中途被杀不会留下截断/空文件。
 **健康门禁**：可用源数低于「上次的 80%」或「60 个」时，本轮**不写文件、不部署**，CI 直接失败并自动开 issue。
+**可观测**：`/health` 与 `meta.json` 带 `generatedAt`（可据此判断数据是新一轮还是旧快照）；下次日更起还会带上 `upstream_ok`（本轮成功贡献数据的上游数）。
 **失败通知**：CI 失败会在这个仓库自动开（或评论）一个「🚨 定时构建失败」的 issue。
 
 除日更外还有三个独立周更：**阅读书源**每周日 02:00（`books-weekly.yml`，写 KV）、**直播源**每周日/周三 03:00（`live-weekly.yml`，产物进仓库并重新部署）、**洛雪聚合音源（路线 B）**每周日 02:30（`lx-weekly.yml`，构建 `lx.js` 并自行部署整站，在线导入地址 `https://hy.663.de5.net/lx/lx.js`；详见 [lx/README.md](./lx/README.md)）。这三个都刻意不挂 `push` 触发——本仓库的 `paths` 过滤实测从不命中，且它们的上游下载量大，不该跟着每次提交跑。
@@ -103,7 +106,7 @@ https://github.com/tel9980/LunaTV-config
 - `hy` 必须是**橙云（proxied）CNAME**，指向 `lunatv-config-api-4mg.pages.dev`。
   **别做成灰云**：灰云会解析到 `172.66.x.x`（Cloudflare Pages 专用段），国内基本连不上，客户端会报「拉取配置失败」。橙云解析到 `104.21.x` / `172.67.x` 才是可用的。
 - 数据（`jin18.json` 等）随 `_worker.js` 一起打进了 Pages 静态资产，worker 优先读同源文件，**不再依赖 `raw.githubusercontent.com`**；KV 只是兜底（TTL 6 小时）。
-- `?url=` 代理已收紧为白名单（`proxy-allowlist.json`，由清单里的采集站主机自动生成），不再是公开开放代理。
+- `?url=` 代理已收紧为白名单（`proxy-allowlist.json`，由清单里的采集站主机自动生成），不再是公开开放代理。白名单采用 **fail-closed**：加载失败或为空时拒绝所有代理请求（503）而不是放行；转发前逐跳校验重定向目标（协议 + 每跳主机白名单，最多 3 跳），且只接受 GET/HEAD，其余方法返回 405。
 
 # 🌐 CORSAPI（API 代理 & JSON 订阅器）
 
@@ -418,6 +421,8 @@ console.log(`Request from: ${request.headers.get('cf-connecting-ip')}`)
 - 平均可用率：97.6%（最近 14 天）
 - 平均延迟：358ms
 - 检测关键词：斗罗大陆
+
+> 口径：「本次可用 / 平均可用率」只统计 API 探活连通（status=200 且返回非空 `list`），**不含搜索命中质量**；搜索能力见完整报告的「搜索」列。历史按最近 30 个自然日、同关键词分别统计，缺测月份不会被按条数裁剪误算。
 
 > 完整逐源报告见 [report.md](./report.md)，历史数据见 [report-history.json](./report-history.json)。
 
