@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-19T06:28:33.118Z",
-  "generatedAtCST": "2026-12-19 14:28:33 CST",
+  "generatedAt": "2026-12-19T20:08:30.597Z",
+  "generatedAtCST": "2026-12-20 04:08:30 CST",
   "cache_time": 7200,
   "counts": {
-    "full": 81,
-    "jingjian": 81,
-    "jin18": 50,
+    "full": 85,
+    "jingjian": 85,
+    "jin18": 54,
     "adult": 31
   },
   "upstream_ok": 5,
