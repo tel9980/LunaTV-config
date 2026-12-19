@@ -840,11 +840,31 @@
   // depth 0 = 原始地址，1 = 跟过一次重定向。跳转目标拿不到就判死：
   // 实测 175.27.166.236 这类 *.php 代理报错时会 302 到 /&redirect=1 这种空路径，
   // 播放器跟过去只会拿到 403，然后播自己的错误提示音（整 24 秒，跟歌无关）。
+  // http 直链实测：酷我/QQ 音频 CDN 的 http 地址去掉 s 即是同一份 https 字节流。
+  // 手机 App（Android 9+）默认禁明文 HTTP，返回 http 直链会在网络层被拦，
+  // 表现正是「尝试切换到其他来源 / 00:00」。所有 http 直链优先升级为 https。
+  var upgradeUrl = function (u) {
+    return typeof u === 'string' && /^http:\/\//i.test(u) ? 'https://' + u.slice(7) : u
+  }
+
+  // http 先探 https 升级版（手机必须 https 才能播）；https 不通才退回原 http，
+  // 保证 Node 端和允许明文的客户端仍能兜底。成功的 verdict 带 finalUrl 供 win 返回。
+  var probeWithUpgrade = function (url, meta) {
+    if (!/^http:\/\//i.test(url)) return probeUrl(url, meta, 0)
+    return probeUrl(upgradeUrl(url), meta, 0).then(function (vHttps) {
+      if (vHttps && vHttps.ok) return vHttps
+      return probeUrl(url, meta, 0).then(function (vHttp) {
+        if (vHttp && vHttp.ok) return vHttp
+        return vHttps || vHttp
+      })
+    })
+  }
+
   var probeUrl = function (url, meta, depth) {
     depth = depth || 0
     return new Promise(function (resolve) {
       var settled = false
-      var finish = function (v) { if (!settled) { settled = true; resolve(v) } }
+      var finish = function (v) { if (!settled) { settled = true; if (v && typeof v === 'object' && !v.finalUrl) v.finalUrl = url; resolve(v) } }
       var timer = setTimeout(function () { finish({ ok: false, reason: 'probe-timeout' }) }, CONFIG.verifyTimeout)
       try {
         lxRequest(url, {
@@ -967,7 +987,7 @@
           // 探活也算「在飞」，否则 pump 会把「窗口空但还没验证完」误判成队列耗尽
           inflight++
           pump()
-          probeUrl(r.url, meta).then(function (verdict) {
+          probeWithUpgrade(r.url, meta).then(function (verdict) {
             inflight--
             // 判定日志先落，再判 done：已经输掉的候选后来才判完的结论同样有价值
             //（「这个源给的是 60 秒试听」这类信息不能因为别人先成功就丢掉）
@@ -977,12 +997,12 @@
               reason: verdict.reason,
               seconds: verdict.seconds || 0,
               bytes: verdict.bytes || 0,
-              url: r.url.slice(0, 160),
+              url: String(verdict.finalUrl || r.url).slice(0, 160),
             })
             if (done) return
             if (verdict.ok) {
               markOk(ctx.source, entry.name)
-              win(r.url)
+              win(verdict.finalUrl || r.url)
               return
             }
             // 时长短/算不出时长不等于源坏了，不进冷却；只有连不上、超时、跳转无效才算坏源
@@ -1042,4 +1062,3 @@
     return race(list, { action: action, source: source, info: info, meta: songMeta(info) })
   })
 })()
-
