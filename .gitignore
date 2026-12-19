@@ -3,3 +3,7 @@ dist/
 .wrangler/
 books-sfw.json
 books-full.json
+*.bak
+.env
+.env.*
+*.log

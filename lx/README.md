@@ -11,7 +11,7 @@
 | `engine.template.js` | 聚合引擎模板（子源独立沙箱、并发竞速、试听判定、熔断），来自 `ZiChuanLan/lx-aggregate` |
 | `build_lx.js` | 构建器：拉源 → 改写 lx 引用 → 注入模板 → 产物 `dist/lx.js` |
 | `verify_lx.js` | 健康门禁：CSP 静态检查 + init 注册检查；`--probe` 为软诊断 |
-| `lx-daily.yml` | GitHub Actions 每日构建（北京 02:30） |
+| `lx-weekly.yml`（在仓库 `.github/workflows/`） | GitHub Actions 每周构建 + 自行部署整站（北京周日 02:30） |
 | `patch_worker.py` | 给 LunaTV-config 的 `_worker.js` 打 `/lx/lx.js` 路由 + 首页小节补丁 |
 | `COMPLIANCE.md` | 合规边界说明 |
 

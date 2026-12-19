@@ -69,6 +69,8 @@ jobs:
           rm -rf dist && mkdir -p dist
           cp CORSAPI/_worker.js dist/_worker.js
           cp jin18.json jingjian.json LunaTV-config.json meta.json proxy-allowlist.json dist/
+          # Pages 整站替换：必须把洛雪聚合音源一起带上，否则直播源周更会把 /lx/lx.js 抹成 404
+          if [ -e lx.js ]; then cp lx.js dist/lx.js; fi
           cp live.m3u live.txt live-meta.json dist/
           ls -l dist/
           npx --yes wrangler@3 pages deploy dist \

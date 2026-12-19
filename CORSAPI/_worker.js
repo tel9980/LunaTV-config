@@ -610,7 +610,7 @@ th{background:#f7f8fa}
 <tr><td>TVBox 直播 txt</td><td><code>${origin}/live.txt</code></td></tr>
 <tr><td>计数与上游状态</td><td><code>${origin}/live-meta.json</code></td></tr>
 </table>
-<p style="font-size:13px">每周二、周六 03:00（北京）自动从公开 IPTV 上游合并，按频道名去重、每个频道只留一条最优地址。</p>
+<p style="font-size:13px">每周日、周三 03:00（北京）自动从公开 IPTV 上游合并，按频道名去重、每个频道只留一条最优地址。</p>
 
 <h2>阅读书源（Legado）</h2>
 <table>
