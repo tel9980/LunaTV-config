@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T03:07:49.779Z",
+  "updated": "2026-12-19T03:22:07.749Z",
   "hosts": [
     "1080zyk4.com",
     "154.219.117.232",
@@ -27,7 +27,6 @@
     "api.xinlangapi.com",
     "api.yparse.com",
     "api.yzzy-api.com",
-    "api.zuidapi.com",
     "apidanaizi.com",
     "apilj.com",
     "apilsbzy1.com",
@@ -35,7 +34,6 @@
     "bfzy.tv",
     "bfzyapi.com",
     "caiji.dyttzyapi.com",
-    "caiji.kuaichezy.org",
     "caiji.maotaizy.cc",
     "caiji.moduapi.cc",
     "cdn.dzzyapi.com",
@@ -61,10 +59,8 @@
     "jkunzyapi.com",
     "jszyapi.com",
     "jyzyapi.com",
-    "kuaichezy.com",
     "lbapi9.com",
     "lzizy.net",
-    "m3u8.apiyhzy.com",
     "mtzy.me",
     "naixxzy.com",
     "okzyw.cc",
@@ -78,7 +74,7 @@
     "taopianapi.com",
     "thzy1.me",
     "thzy8.me",
-    "tyyszy.com",
+    "tyyszyapi.com",
     "wujinzy.com",
     "www.ckzy1.com",
     "www.gdlsp.com",
@@ -104,9 +100,6 @@
     "xsd.sdzyapi.com",
     "yayazy3.com",
     "yhzy.cc",
-    "yonghu.ffzyapi8.com",
-    "zuida.xyz",
-    "zuidazy.co",
-    "zuidazy.me"
+    "yonghu.ffzyapi8.com"
   ]
 }
