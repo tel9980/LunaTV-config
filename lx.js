@@ -1,7 +1,7 @@
 /*!
  * @name 洛雪聚合音源（路线 B · 在线导入版）
  * @description 8 个音源并发级联，由 Worker 路由 /lx/lx.js 提供
- * @version 1.0.0
+ * @version 1.0.1
  * @author lx-route-b
  */
 /* 构建锚点: upstream=pdone/lx-music-source@main health=2026-12-19 01:07 tested=实测通过(8) sources=8 */
@@ -7013,16 +7013,23 @@ console.log('[星澜] 缓存 ' + (CACHE_TTL / 60000) + ' 分钟 | 限流 ' + RAT
   // 只取前 256KB：够解析各种容器头，不到一首歌的零头
   var HEAD_BYTES = 256 * 1024
 
-  // lx 各版本把响应体给出三种形态：Buffer/Uint8Array、latin1 字节串、按 UTF-8 解码过的字符串。
-  // 只有前两种能还原原始字节；第三种丢了字节，直接放弃解析（后续按 reject 处理）。
+  // lx 各版本把响应体给出几种形态：Buffer/Uint8Array、latin1 字节串、按 UTF-8 解码过的字符串，
+  // 以及手机端 binary 响应经 JSON 化后的 { type: 'Buffer', data: [...] } / 纯数组。
+  // UTF-8 解码过的字符串丢了字节，直接放弃解析（后续按 reject 处理）。
   var asBytes = function (body) {
     if (!body) return null
     if (typeof body === 'string') {
       for (var i = 0; i < body.length; i++) if (body.charCodeAt(i) > 0xff) return null
       return body
     }
-    if (typeof body === 'object' && typeof body.length === 'number') return body
-    return null
+    if (typeof body !== 'object') return null
+    var raw = body
+    if (body.type === 'Buffer' && body.data && typeof body.data.length === 'number') raw = body.data
+    if (typeof raw.length !== 'number') return null
+    if (typeof Uint8Array !== 'undefined' && raw instanceof Uint8Array) return raw
+    var out = new Uint8Array(raw.length)
+    for (var j = 0; j < raw.length; j++) out[j] = raw[j] & 0xff
+    return out
   }
   var byteAt = function (b, i) {
     if (!b || i < 0 || i >= b.length) return -1
@@ -7394,6 +7401,7 @@ console.log('[星澜] 缓存 ' + (CACHE_TTL / 60000) + ' 分钟 | 限流 ' + RAT
           method: 'get',
           headers: { Range: 'bytes=' + start + '-' + end },
           timeout: CONFIG.verifyTimeout,
+          binary: true,
         }, function (err, resp) {
           if (settled) return
           clearTimeout(timer)
@@ -7618,6 +7626,7 @@ console.log('[星澜] 缓存 ' + (CACHE_TTL / 60000) + ' 分钟 | 限流 ' + RAT
           method: 'get',
           headers: { Range: 'bytes=0-' + (HEAD_BYTES - 1) },
           timeout: CONFIG.verifyTimeout,
+          binary: true,
         }, function (err, resp) {
           if (settled) return
           clearTimeout(timer)

@@ -91,7 +91,7 @@ function inlineChild(name, code) {
 const header = (children, build) => `/*!
  * @name 洛雪聚合音源（路线 B · 在线导入版）
  * @description ${children.length} 个音源并发级联，由 Worker 路由 /lx/lx.js 提供
- * @version 1.0.0
+ * @version 1.0.1
  * @author lx-route-b
  */
 /* 构建锚点: upstream=pdone/lx-music-source@${build.upstream} health=${build.health} tested=${build.tested} sources=${children.length} */
