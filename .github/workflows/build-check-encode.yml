@@ -76,6 +76,8 @@ jobs:
           cp jin18.json jingjian.json LunaTV-config.json meta.json proxy-allowlist.json dist/
           # 直播源由 live-weekly.yml 周更两次；这里只负责随包带上去，不在这里重跑聚合
           # 首次周更还没跑过时文件不存在，跳过即可，端点会回 503 而不是把部署搞挂
+          # 洛雪聚合音源（路线 B，周更产物）：随包部署，由 _worker.js 的 /lx/lx.js 路由提供
+          if [ -e lx.js ]; then cp lx.js dist/lx.js; fi
           for f in live.m3u live.txt live-meta.json; do
             [ -e "$f" ] && cp "$f" dist/
           done

@@ -1,0 +1,57 @@
+name: lx-weekly
+
+# 路线 B：每周拉取公开音源 → 构建聚合源 → 硬门禁 → 提交 lx.js → 触发现有部署流水线。
+# 定时 18:30 UTC 周六 = 北京周日 02:30（上游 health-state 01:07 更新之后）。
+# 本工作流只负责产出并提交 lx.js；push main 会触发 build-check-encode.yml
+# 把 lx.js 一并 cp 进 dist 部署到 Cloudflare Pages（hy.663.de5.net）。
+on:
+  schedule:
+    - cron: '30 18 * * 6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lx-weekly
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # 上游音源 + 聚合引擎 + 验证器都在 lx/ 目录，无第三方依赖
+      - name: 构建聚合源（含硬门禁）
+        run: |
+          cd lx
+          node build_lx.js --verify --min-platforms 3
+
+      - name: 校验产物锚点
+        run: |
+          set -e
+          test -s lx/dist/lx.js
+          grep -q '构建锚点' lx/dist/lx.js
+          grep -q '洛雪聚合音源' lx/dist/lx.js
+          echo "产物大小: $(wc -c < lx/dist/lx.js) bytes"
+          cp lx/dist/lx.js lx.js
+
+      # 提交到仓库根 lx.js；此 push 会触发 build-check-encode.yml 的完整部署。
+      # 注意：这里不要加 [skip ci]，否则不会触发部署。
+      - name: Commit lx.js (trigger deploy)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add lx.js
+          if git diff --cached --quiet; then
+            echo "⚠️ lx.js 无变化，跳过提交与部署"
+            exit 0
+          fi
+          git commit -m "周更洛雪聚合音源 lx.js ($(date -d '+8 hour' +'%Y-%m-%d %H:%M:%S CST'))"
+          git pull --rebase --autostash origin main || true
+          git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:main

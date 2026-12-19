@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "upstream": {
+    "repo": "https://github.com/pdone/lx-music-source.git",
+    "branch": "main",
+    "path": "sources/lx-music-source"
+  },
+  "health": {
+    "branch": "health-status",
+    "file": "health-state.json",
+    "statuses_excluded": ["异常", "失效"]
+  },
+  "platforms": ["kw", "kg", "tx", "wy", "mg"],
+  "qualitys": ["128k", "320k", "flac", "flac24bit"],
+  "sources": [
+    { "name": "changqing", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/changqing/latest.js" },
+    { "name": "feichangdao", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/feichangdao/latest.js" },
+    { "name": "fish", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/fish/latest.js" },
+    { "name": "flower", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/flower/latest.js" },
+    { "name": "grass", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/grass/latest.js" },
+    { "name": "helloworld", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/helloworld/latest.js" },
+    { "name": "huanyin", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/huanyin/latest.js" },
+    { "name": "huibq", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/huibq/latest.js" },
+    { "name": "hyw", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/hyw/latest.js" },
+    { "name": "jiexiang", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/jiexiang/latest.js" },
+    { "name": "juhe", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/juhe/latest.js" },
+    { "name": "qdy", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/qdy/latest.js" },
+    { "name": "qingliang", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/qingliang/latest.js" },
+    { "name": "suyin", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/suyin/latest.js" },
+    { "name": "xinghai", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/xinghai/latest.js" },
+    { "name": "xinglan", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/xinglan/latest.js" },
+    { "name": "yuningxi", "url": "https://raw.githubusercontent.com/pdone/lx-music-source/main/yuningxi/latest.js" }
+  ]
+}

@@ -230,6 +230,22 @@ async function handleRequest(request, env) {
   const liveHit = pathname.match(/^\/live(?:-meta)?\.(m3u8?|txt|json)\/?$/i)
   if (liveHit) return handleLive(request, liveHit, env)
 
+  // 洛雪聚合音源（路线 B）：/lx/lx.js —— 必须在短别名之前拦截，否则 lx.js 会被当别名吞掉
+  if (pathname === '/lx/lx.js' || pathname === '/lx.js') {
+    const assetRes = await asset(env, 'lx.js')
+    if (assetRes) {
+      return new Response(assetRes.body, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/javascript; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
+          ...CORS_HEADERS
+        }
+      })
+    }
+    return errorResponse('lx.js not deployed', { hint: '把 dist/lx.js 放到 Pages 静态目录' }, 404)
+  }
+
   if (pathname === '/health' || pathname === '/healthz') return handleHealth(env)
 
   if (targetUrlParam) return handleProxy(request, targetUrlParam, origin, env)
@@ -602,6 +618,15 @@ th{background:#f7f8fa}
 <tr><td><b>干净版（无 18+）</b></td><td><code>${origin}/books/sfw</code></td></tr>
 <tr><td>全量</td><td><code>${origin}/books/full</code></td></tr>
 </table>
+
+<h2>洛雪音乐音源（聚合）</h2>
+<p style="font-size:13px">
+在线导入地址：<code>${origin}/lx/lx.js</code>。把该地址粘贴到洛雪音乐「设置 → 音源管理 → 自定义源 → 在线导入」。
+</p>
+<p style="font-size:13px">
+本源仅做技术聚合与转发，不托管、不解码、不缓存任何音频内容；源脚本来自公开项目，
+可用性与版权由上游及最终使用者自行负责。请勿用于商业用途，并遵守洛雪协议（24 小时内清除版权数据）。
+</p>
 
 <h2>其它</h2>
 <ul>
