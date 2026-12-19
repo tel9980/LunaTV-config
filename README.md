@@ -107,6 +107,7 @@ https://github.com/tel9980/LunaTV-config
   **别做成灰云**：灰云会解析到 `172.66.x.x`（Cloudflare Pages 专用段），国内基本连不上，客户端会报「拉取配置失败」。橙云解析到 `104.21.x` / `172.67.x` 才是可用的。
 - 数据（`jin18.json` 等）随 `_worker.js` 一起打进了 Pages 静态资产，worker 优先读同源文件，**不再依赖 `raw.githubusercontent.com`**；KV 只是兜底（TTL 6 小时）。
 - `?url=` 代理已收紧为白名单（`proxy-allowlist.json`，由清单里的采集站主机自动生成），不再是公开开放代理。白名单采用 **fail-closed**：加载失败或为空时拒绝所有代理请求（503）而不是放行；转发前逐跳校验重定向目标（协议 + 每跳主机白名单，最多 3 跳），且只接受 GET/HEAD，其余方法返回 405。
+- **本地直部署洛雪音源**：`bash deploy-lx.sh` 不依赖 GitHub Actions，直接从本机 token 部署整站（适合改完 `lx.js` 想立刻上线）。token 在 `/workspace/dsh-harness/.env` 的 `CLOUDFLARE_API_TOKEN`；注意该 `.env` 里的 `CLOUDFLARE_ACCOUNT_ID=fb907…` 是错的，脚本已硬编码正确的 `7362bcc9…`。加 `--rebuild` 可先跑逐源实测 + 重建再部署。部署前务必 `git pull`，否则会用旧的直播源 JSON 把线上回退（Pages 是整站替换）。
 
 # 🌐 CORSAPI（API 代理 & JSON 订阅器）
 
