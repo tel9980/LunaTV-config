@@ -24,6 +24,7 @@ const ROOT = __dirname
 const POOL_FILE = path.join(ROOT, 'lx-sources-pool.json')
 const ENGINE_FILE = path.join(ROOT, 'engine.template.js')
 const DIST = path.join(ROOT, 'dist', 'lx.js')
+const TESTED_FILE = path.join(ROOT, 'lx-tested-good.json')
 const HEALTH_URL =
   'https://raw.githubusercontent.com/pdone/lx-music-source/health-status/health-state.json'
 
@@ -93,7 +94,7 @@ const header = (children, build) => `/*!
  * @version 1.0.0
  * @author lx-route-b
  */
-/* 构建锚点: upstream=pdone/lx-music-source@${build.upstream} health=${build.health} sources=${children.length} */
+/* 构建锚点: upstream=pdone/lx-music-source@${build.upstream} health=${build.health} tested=${build.tested} sources=${children.length} */
 `
 
 async function main() {
@@ -108,10 +109,30 @@ async function main() {
   const skipped = []
   const untested = []
 
+  // 实测门禁（默认开启）：只收录 test_sources.js 真调 musicUrl 通过的源。
+  // --all 跳过一切过滤（调试用）；--no-tested 只保留上游 health 过滤。
+  let testedGood = null
+  if (!flag('all') && !flag('no-tested')) {
+    if (!fs.existsSync(TESTED_FILE)) {
+      throw new Error('缺少 ' + path.relative(ROOT, TESTED_FILE) + '，请先跑 node test_sources.js')
+    }
+    const tested = JSON.parse(fs.readFileSync(TESTED_FILE, 'utf8'))
+    if (tested.partial) throw new Error('测试报告是部分源(--only)生成的，不能用于构建，请跑全量 test_sources.js')
+    const ageMs = Date.now() - new Date(tested.updated_at).getTime()
+    if (!isFinite(ageMs) || ageMs > 24 * 3600 * 1000) {
+      throw new Error('实测报告超过 24 小时，请重新跑 node test_sources.js')
+    }
+    testedGood = new Set(tested.good || [])
+  }
+
   for (const src of pool.sources) {
     const name = src.name
     if (only && !only.includes(name)) continue
     if (exclude.has(name)) continue
+    if (testedGood && !testedGood.has(name)) {
+      skipped.push({ name, reason: '未通过 musicUrl 实测' })
+      continue
+    }
     if (health.ok && !only) {
       const st = health.sources[name]
       if (excludedSt.has(st)) {
@@ -142,7 +163,8 @@ async function main() {
 
   const build = {
     upstream: pool.upstream.branch || 'main',
-    health: flag('all') ? '已跳过(--all)' : health.ok ? health.updatedAt : '未拉取(不做过滤)'
+    health: flag('all') ? '已跳过(--all)' : health.ok ? health.updatedAt : '未拉取(不做过滤)',
+    tested: testedGood ? '实测通过(' + testedGood.size + ')' : '已跳过(--no-tested)'
   }
   fs.mkdirSync(path.dirname(DIST), { recursive: true })
   fs.writeFileSync(DIST, header(children, build) + body, 'utf8')

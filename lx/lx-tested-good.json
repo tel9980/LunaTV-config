@@ -1,0 +1,527 @@
+{
+  "updated_at": "2026-12-19T03:47:52.736Z",
+  "good": [
+    "feichangdao",
+    "fish",
+    "helloworld",
+    "jiexiang",
+    "qdy",
+    "qingliang",
+    "suyin",
+    "xinglan"
+  ],
+  "results": [
+    {
+      "name": "changqing",
+      "status": "FAIL",
+      "reason": "全平台无合格直链",
+      "declared": [
+        "kg",
+        "tx",
+        "wy",
+        "kw",
+        "mg"
+      ],
+      "results": {
+        "kw": {
+          "ok": false,
+          "reason": "placeholder-id in URL: http://yinyue.haitangw.net/kw/kw.php?type=mp3&id=undefined&level=standard"
+        },
+        "wy": {
+          "ok": false,
+          "reason": "placeholder-id in URL: http://yinyue.haitangw.net/wy/wy.php?type=mp3&id=undefined&level=standard"
+        },
+        "mg": {
+          "ok": false,
+          "reason": "placeholder-id in URL: http://yinyue.haitangw.net/mg/migu.php?type=mp3&id=undefined&level=standard"
+        },
+        "tx": {
+          "ok": false,
+          "reason": "HTTP 521",
+          "url": "http://yinyue.haitangw.net/qq/qq_kw.php?type=mp3&id=003R0KfT2b8mSK&level=standard"
+        },
+        "kg": {
+          "ok": false,
+          "reason": "HTTP 521",
+          "url": "http://yinyue.haitangw.net/kg/kg_song_kw.php?type=mp3&id=f5b2e6c7d0af8e6e4b0b0c0d0e0f0a0b&level=standard"
+        }
+      }
+    },
+    {
+      "name": "feichangdao",
+      "status": "PASS",
+      "reason": "1 平台出可播直链",
+      "declared": [
+        "wy",
+        "tx",
+        "kw",
+        "kg",
+        "mg",
+        "qs"
+      ],
+      "results": {
+        "kw": {
+          "ok": true,
+          "reason": "mp3 3871348B",
+          "url": "http://kw-lv.kuwo.cn/f94a22c6387dc71c72d105bf3d4453a7/6b25fd73/resource/30106/trackmedia/M500003mQK9o0LGUgd.mp3?bitrate$128&format$mp3&source$kwplayer_ar_5.1.0.0_B_jiakong_vh.apk&type$convert_url_with"
+        },
+        "mg": {
+          "ok": false,
+          "reason": "所有音源均失败"
+        },
+        "kg": {
+          "ok": false,
+          "reason": "所有音源均失败"
+        },
+        "tx": {
+          "ok": false,
+          "reason": "所有音源均失败"
+        },
+        "wy": {
+          "ok": false,
+          "reason": "所有音源均失败"
+        }
+      }
+    },
+    {
+      "name": "fish",
+      "status": "PASS",
+      "reason": "4 平台出可播直链",
+      "declared": [
+        "kw",
+        "wy",
+        "kg",
+        "tx",
+        "mg"
+      ],
+      "results": {
+        "mg": {
+          "ok": true,
+          "reason": "mp3 3871348B",
+          "url": "http://car-lv.kuwo.cn/2399868a7d0399c0002b78fd646d1a98/6b25fe2a/resource/30106/trackmedia/M500003mQK9o0LGUgd.mp3?bitrate$128&format$mp3&source$kwplayercar_ar_6.0.1.0_apk_keluze.apk&type$convert_url_wi"
+        },
+        "wy": {
+          "ok": true,
+          "reason": "mp3 3871348B",
+          "url": "http://car-lv.kuwo.cn/2399868a7d0399c0002b78fd646d1a98/6b25fe2a/resource/30106/trackmedia/M500003mQK9o0LGUgd.mp3?bitrate$128&format$mp3&source$kwplayercar_ar_6.0.1.0_apk_keluze.apk&type$convert_url_wi"
+        },
+        "kg": {
+          "ok": true,
+          "reason": "mp3 3871348B",
+          "url": "http://car-lv.kuwo.cn/2399868a7d0399c0002b78fd646d1a98/6b25fe2a/resource/30106/trackmedia/M500003mQK9o0LGUgd.mp3?bitrate$128&format$mp3&source$kwplayercar_ar_6.0.0.9_B_jiakong_vh.apk&type$convert_url_"
+        },
+        "kw": {
+          "ok": true,
+          "reason": "mp3 1139065B",
+          "url": "http://car-bj.kuwo.cn/2f03102aa72b92b6b4684a040c77a237/6b25fe2b/rv/resource/n1/63/6/375482928.mp3?bitrate$128&format$mp3&source$kwplayercar_ar_6.0.0.9_B_jiakong_vh.apk&type$convert_url_with_sign&user$"
+        },
+        "tx": {
+          "ok": false,
+          "reason": "handler-timeout"
+        }
+      }
+    },
+    {
+      "name": "flower",
+      "status": "FAIL",
+      "reason": "no init/handler (declared: )",
+      "declared": [],
+      "results": {}
+    },
+    {
+      "name": "grass",
+      "status": "FAIL",
+      "reason": "no init/handler (declared: )",
+      "declared": [],
+      "results": {}
+    },
+    {
+      "name": "helloworld",
+      "status": "PASS",
+      "reason": "1 平台出可播直链",
+      "declared": [
+        "kw",
+        "kg",
+        "tx",
+        "wy",
+        "mg",
+        "local"
+      ],
+      "results": {
+        "kw": {
+          "ok": true,
+          "reason": "mp3 84972B",
+          "url": "http://car-bj.kuwo.cn/1b476fd660fe46f7a51be1dda4c77087/6b25fe39/lx/resource/n2/53/24/1530828245.mp3?bitrate$1&format$mp3&source$kwplayerhd_ar_1.1.4.5_tianbao_T1A_qirui.apk&type$convert_url_with_sign&u"
+        },
+        "mg": {
+          "ok": false,
+          "reason": "所有API均失败(128k) [api:40BD5D4A29740000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:../deps"
+        },
+        "kg": {
+          "ok": false,
+          "reason": "所有API均失败(128k) [url:Unexpected token '<', \"<html>\r\n<h\"... is not valid JSON | api:40BD5D4A29740000:error:0A000410:SSL ro"
+        },
+        "wy": {
+          "ok": false,
+          "reason": "所有API均失败(128k) [url:缺少id字段 | resolve-url:响应中未找到有效链接 | api:40BD5D4A29740000:error:0A000410:SSL routines:ssl3_read_bytes:s"
+        },
+        "tx": {
+          "ok": false,
+          "reason": "handler-timeout"
+        }
+      }
+    },
+    {
+      "name": "huanyin",
+      "status": "FAIL",
+      "reason": "全平台无合格直链",
+      "declared": [
+        "tx",
+        "kw",
+        "wy",
+        "mg"
+      ],
+      "results": {
+        "mg": {
+          "ok": false,
+          "reason": "咪咕找不到"
+        },
+        "wy": {
+          "ok": false,
+          "reason": "40BD5D4A29740000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+          "url": "https://music-dl.sayqz.com/api/?source=netease&id=18634666&type=url&br=128k"
+        },
+        "kw": {
+          "ok": false,
+          "reason": "40BD5D4A29740000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+          "url": "https://music-dl.sayqz.com/api/?source=kuwo&id=12625128&type=url&br=128k"
+        },
+        "tx": {
+          "ok": false,
+          "reason": "40BD5D4A29740000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:918:SSL alert number 40\n",
+          "url": "https://music-dl.sayqz.com/api/?source=qq&id=003R0KfT2b8mSK&type=url&br=128k"
+        }
+      }
+    },
+    {
+      "name": "huibq",
+      "status": "FAIL",
+      "reason": "全平台无合格直链",
+      "declared": [
+        "kw",
+        "kg",
+        "tx",
+        "wy",
+        "mg"
+      ],
+      "results": {
+        "kw": {
+          "ok": false,
+          "reason": "console.group is not a function"
+        },
+        "kg": {
+          "ok": false,
+          "reason": "console.group is not a function"
+        },
+        "tx": {
+          "ok": false,
+          "reason": "console.group is not a function"
+        },
+        "wy": {
+          "ok": false,
+          "reason": "console.group is not a function"
+        },
+        "mg": {
+          "ok": false,
+          "reason": "console.group is not a function"
+        }
+      }
+    },
+    {
+      "name": "hyw",
+      "status": "FAIL",
+      "reason": "全平台无合格直链",
+      "declared": [
+        "kw",
+        "tx",
+        "wy",
+        "mg",
+        "qs",
+        "bili",
+        "ytb",
+        "xm",
+        "kg"
+      ],
+      "results": {
+        "tx": {
+          "ok": false,
+          "reason": "certificate has expired"
+        },
+        "kw": {
+          "ok": false,
+          "reason": "certificate has expired"
+        },
+        "mg": {
+          "ok": false,
+          "reason": "certificate has expired"
+        },
+        "kg": {
+          "ok": false,
+          "reason": "certificate has expired"
+        },
+        "wy": {
+          "ok": false,
+          "reason": "certificate has expired"
+        }
+      }
+    },
+    {
+      "name": "jiexiang",
+      "status": "PASS",
+      "reason": "1 平台出可播直链",
+      "declared": [
+        "tx",
+        "wy",
+        "kw",
+        "kg",
+        "mg"
+      ],
+      "results": {
+        "kw": {
+          "ok": true,
+          "reason": "mp3 1139065B",
+          "url": "https://other-bj.kuwo.cn/46e904a5f7908cb158c3ea351000e605/6b25fe4b/rv/resource/n1/63/6/375482928.mp3?bitrate$128&format$mp3&source$jiakong&type$convert_url_with_sign&user$&loginUid$"
+        },
+        "kg": {
+          "ok": false,
+          "reason": "handler-timeout"
+        },
+        "tx": {
+          "ok": false,
+          "reason": "handler-timeout"
+        },
+        "wy": {
+          "ok": false,
+          "reason": "handler-timeout"
+        },
+        "mg": {
+          "ok": false,
+          "reason": "handler-timeout"
+        }
+      }
+    },
+    {
+      "name": "juhe",
+      "status": "FAIL",
+      "reason": "no init/handler (declared: )",
+      "declared": [],
+      "results": {}
+    },
+    {
+      "name": "qdy",
+      "status": "PASS",
+      "reason": "1 平台出可播直链",
+      "declared": [
+        "wy",
+        "tx",
+        "kw",
+        "kg",
+        "mg",
+        "qsvip"
+      ],
+      "results": {
+        "wy": {
+          "ok": false,
+          "reason": "HTTP 404",
+          "url": "http://175.27.166.236/wy/wy.php?type=mp3&id=18634666&level=standard"
+        },
+        "mg": {
+          "ok": false,
+          "reason": "HTTP 404",
+          "url": "https://music.haitangw.cc/musicapi/mg.php?type=mp3&id=622236801792&level=standard"
+        },
+        "kw": {
+          "ok": true,
+          "reason": "mp3 3871348B",
+          "url": "http://kw-lv.kuwo.cn/ff37c20ea81564238a191fc69f8b4364/6b25f081/resource/30106/trackmedia/M500003mQK9o0LGUgd.mp3?bitrate$128&format$mp3&source$kwplayer_ar_5.1.0.0_B_jiakong_vh.apk&type$convert_url_with"
+        },
+        "tx": {
+          "ok": false,
+          "reason": "no-audio-magic",
+          "url": "http://175.27.166.236/kgqq/qq.php?type=mp3&id=003R0KfT2b8mSK&level=standard"
+        },
+        "kg": {
+          "ok": false,
+          "reason": "handler-timeout"
+        }
+      }
+    },
+    {
+      "name": "qingliang",
+      "status": "PASS",
+      "reason": "1 平台出可播直链",
+      "declared": [
+        "tx",
+        "wy",
+        "kw",
+        "kg"
+      ],
+      "results": {
+        "kw": {
+          "ok": false,
+          "reason": "当前歌曲未找到可播链接：wwwweb:kw:128k: HTTP 410；kuwo-direct:128k: 返回的是短片段或提示音"
+        },
+        "tx": {
+          "ok": true,
+          "reason": "mp4 5276456B",
+          "url": "https://isure6.stream.qqmusic.qq.com/C600002XrpfT0qvNMt.m4a?guid=1002212345678&vkey=52D683C88F616B2E19FBF6D6970AB7CD2A34D1BE3A8C4D84522FA6B4C4A8A2D6A541508B00426364E245E97F3AB0B47A6617A26BEB52F43A__v2"
+        },
+        "kg": {
+          "ok": false,
+          "reason": "当前歌曲未找到可播链接：kg-mobile:128k: 酷狗 playInfo 没有返回播放地址；wwwweb:kg:128k: HTTP 410；kg-webapi:128k: 酷狗接口没有返回播放地址；same-song:wwwweb:"
+        },
+        "wy": {
+          "ok": false,
+          "reason": "当前歌曲未找到可播链接：wwwweb:wy:128k: HTTP 410；wy-yutang:128k: HTTP 500；gd:128k: 该接口无可用歌曲；wy-kangqi:128k: 接口超时；netease-free: 音频链接状"
+        }
+      }
+    },
+    {
+      "name": "suyin",
+      "status": "PASS",
+      "reason": "1 平台出可播直链",
+      "declared": [
+        "tx",
+        "wy",
+        "kw",
+        "mg"
+      ],
+      "results": {
+        "mg": {
+          "ok": false,
+          "reason": "未找到咪咕音乐链接"
+        },
+        "wy": {
+          "ok": false,
+          "reason": "获取失败"
+        },
+        "tx": {
+          "ok": false,
+          "reason": "所有音质尝试均失败"
+        },
+        "kw": {
+          "ok": true,
+          "reason": "ogg 7306603B",
+          "url": "http://kw-lv.kuwo.cn/3f8770289404245ad6eac1a588ba1f3f/6b25fd73/resource/30106/trackmedia/O800003mQK9o0LGUgd.ogg?bitrate$300&format$ogg&source$kwplayer_ar_5.1.0.0_B_jiakong_vh.apk&type$convert_url_with"
+        }
+      }
+    },
+    {
+      "name": "xinghai",
+      "status": "FAIL",
+      "reason": "全平台无合格直链",
+      "declared": [
+        "wy",
+        "tx",
+        "kg",
+        "kw",
+        "mg",
+        "qs"
+      ],
+      "results": {
+        "kg": {
+          "ok": false,
+          "reason": "后端失败: 统一上游请求失败：upstream HTTP 404"
+        },
+        "kw": {
+          "ok": false,
+          "reason": "HTTP 302",
+          "url": "https://yy.kxwa.top/lx/api/kwplay.php?mid=12625128&q=128k&ts=1797652056&s=cfbf79ba85f1d0a4"
+        },
+        "tx": {
+          "ok": false,
+          "reason": "QQ 音乐音源部分时段不可用（上游接口收紧），会尽量维持；建议优先使用网易云 / 酷狗 / 酷我 / 咪咕｜后端失败: 统一上游请求失败：upstream HTTP 503"
+        },
+        "mg": {
+          "ok": false,
+          "reason": "后端失败: 统一上游请求失败：upstream HTTP 404"
+        },
+        "wy": {
+          "ok": false,
+          "reason": "GD接口失败: GD接口状态200，未返回音频"
+        }
+      }
+    },
+    {
+      "name": "xinglan",
+      "status": "PASS",
+      "reason": "1 平台出可播直链",
+      "declared": [
+        "tx",
+        "wy",
+        "kw",
+        "kg",
+        "mg",
+        "qs"
+      ],
+      "results": {
+        "kw": {
+          "ok": true,
+          "reason": "mp3 1139065B",
+          "url": "https://other-bj.kuwo.cn/1f073d4a079b4f33d2a7573f0f0c44e7/6b25fe58/rv/resource/n1/63/6/375482928.mp3?bitrate$128&format$mp3&source$jiakong&type$convert_url_with_sign&user$&loginUid$"
+        },
+        "tx": {
+          "ok": false,
+          "reason": "probe-timeout",
+          "url": "http://106.0.55.102/2026-11-22-150024_110711.mp3"
+        },
+        "kg": {
+          "ok": false,
+          "reason": "handler-timeout"
+        },
+        "wy": {
+          "ok": false,
+          "reason": "handler-timeout"
+        },
+        "mg": {
+          "ok": false,
+          "reason": "handler-timeout"
+        }
+      }
+    },
+    {
+      "name": "yuningxi",
+      "status": "FAIL",
+      "reason": "全平台无合格直链",
+      "declared": [
+        "tx",
+        "wy",
+        "kw",
+        "kg",
+        "mg"
+      ],
+      "results": {
+        "mg": {
+          "ok": false,
+          "reason": "【咪咕】musicInfo内albumId为空，无法调用专辑接口"
+        },
+        "wy": {
+          "ok": false,
+          "reason": "网易云歌曲ID不存在"
+        },
+        "kw": {
+          "ok": false,
+          "reason": "酷我歌曲ID不存在"
+        },
+        "tx": {
+          "ok": false,
+          "reason": "QQ音乐接口无可用地址"
+        },
+        "kg": {
+          "ok": false,
+          "reason": "酷狗接口未获取到有效播放链接"
+        }
+      }
+    }
+  ]
+}

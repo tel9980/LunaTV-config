@@ -30,6 +30,13 @@ jobs:
           node-version: '20'
 
       # 上游音源 + 聚合引擎 + 验证器都在 lx/ 目录，无第三方依赖
+      - name: 实测音源可用性（真调 musicUrl + 探活直链）
+        run: |
+          cd lx
+          # 逐源用真实歌曲 id 调 musicUrl，对返回直链发 Range GET 校验音频 magic。
+          # 只有拿到合格直链的源才写进 lx-tested-good.json；build 据此过滤。
+          node test_sources.js --concurrency 5
+
       - name: 构建聚合源（含硬门禁）
         run: |
           cd lx
@@ -44,12 +51,15 @@ jobs:
           echo "产物大小: $(wc -c < lx/dist/lx.js) bytes"
           cp lx/dist/lx.js lx.js
 
+          # 实测清单随构建产物一起存档，便于追溯「为什么这个源没收录」
+          cp lx/lx-tested-good.json lx-tested-good.json
+
       # 存档到仓库；此 push 仅留版本记录，不作为部署触发条件。
       - name: Commit lx.js (archive only)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add lx.js
+          git add lx.js lx-tested-good.json
           if git diff --cached --quiet; then
             echo "⚠️ lx.js 无变化，跳过提交"
             exit 0
@@ -79,7 +89,16 @@ jobs:
 
       - name: 部署后冒烟
         run: |
-          node -e "require('https').get('https://hy.663.de5.net/lx/lx.js',r=>{let d='';r.on('data',c=>d+=c);r.on('end',()=>{if(r.statusCode!==200||!d.includes('构建锚点')){console.error('冒烟失败',r.statusCode);process.exit(1)}console.log('冒烟通过',d.length)})}).on('error',e=>{console.error(e);process.exit(1)})"
+          node -e "
+          const https=require('https');
+          https.get('https://hy.663.de5.net/lx/lx.js',r=>{
+            let d='';r.on('data',c=>d+=c);r.on('end',()=>{
+              if(r.statusCode!==200||!d.includes('构建锚点')){console.error('冒烟失败',r.statusCode);process.exit(1)}
+              const m=d.match(/tested=实测通过\((\d+)\)/);
+              console.log('冒烟通过',d.length,'bytes','实测通过源数:',m?m[1]:'?');
+            })
+          }).on('error',e=>{console.error(e);process.exit(1)})
+          "
 
       - name: Notify failure
         if: failure()

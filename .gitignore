@@ -7,3 +7,6 @@ books-full.json
 .env
 .env.*
 *.log
+
+# 逐源实测的临时复测报告（非全量，不用于构建）
+lx/lx-tested-good.retest.json
