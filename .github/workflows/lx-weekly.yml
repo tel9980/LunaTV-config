@@ -1,13 +1,13 @@
-name: lx-weekly
+name: lx-daily
 
-# 路线 B：每周拉取公开音源 → 构建聚合源 → 硬门禁 → 提交 lx.js → 自行部署整站。
-# 定时 18:30 UTC 周六 = 北京周日 02:30（上游 health-state 01:07 更新之后）。
+# 路线 B：每天拉取公开音源 → 构建聚合源 → 硬门禁 → 提交 lx.js → 自行部署整站。
+# 定时 21:00 UTC = 北京次日 05:00（上游 health-state 当日 01:07 更新之后）。
 # 注意：secrets.GITHUB_TOKEN 的 push 不会触发任何 workflow（GitHub 防递归），
 # 所以这里复用 live-weekly 的模式——构建完成后直接组装完整 dist 并部署到 Pages，
 # 不依赖 push 去触发 build-check-encode。
 on:
   schedule:
-    - cron: '30 18 * * 6'
+    - cron: '0 21 * * *'
   workflow_dispatch:
 
 permissions:
@@ -64,7 +64,7 @@ jobs:
             echo "⚠️ lx.js 无变化，跳过提交"
             exit 0
           fi
-          git commit -m "周更洛雪聚合音源 lx.js ($(date -d '+8 hour' +'%Y-%m-%d %H:%M:%S CST')) [skip ci]"
+          git commit -m "日更洛雪聚合音源 lx.js ($(date -d '+8 hour' +'%Y-%m-%d %H:%M:%S CST')) [skip ci]"
           git pull --rebase --autostash origin main
           git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:main
 
@@ -106,7 +106,7 @@ jobs:
         with:
           script: |
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
-            const title = '🚨 洛雪音源周更失败'
+            const title = '🚨 洛雪音源日更失败'
             const body = `工作流失败：${runUrl}\n\n可能是上游音源健康门禁未过（可用平台 < 3），或 Pages 部署失败。产物可能已写出但未上线。`
             const issues = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: 'open', per_page: 50 })
             const exist = issues.data.find(i => i.title === title)

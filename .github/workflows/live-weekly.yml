@@ -1,10 +1,10 @@
-name: Live Weekly (IPTV 直播源)
+name: Live Daily (IPTV 直播源)
 
 on:
   schedule:
-    # 每周日 03:00 与 周三 03:00（北京）= 周六/周二 19:00 UTC
-    # 直播源失效比书源快得多，周更一次会积压太多死链，所以一周两次。
-    - cron: "0 19 * * 6,2"
+    # 每天 05:00（北京）= 前一天 21:00 UTC
+    # 直播源失效比书源快得多，所以每天更新，避免积压死链。
+    - cron: "0 21 * * *"
   # 与 books-weekly 一样不挂 push：本仓库的 paths 过滤实测从不命中，
   # 而且这里要跑 7 个上游、推 600KB 产物，不该跟着每次 push 跑。
   workflow_dispatch:
@@ -37,7 +37,7 @@ jobs:
       - name: Aggregate live sources (with health gate)
         run: node aggregate_live.js
 
-      # README 的直播小节用标记位包着，这里把本次快照刷进去，数字不会随着周更过期
+      # README 的直播小节用标记位包着，这里把本次快照刷进去，数字不会随着日更过期
       - name: Sync README live snapshot
         run: node update_readme_live.js
 
@@ -52,7 +52,7 @@ jobs:
           fi
           CH=$(node -p 'require("./live-meta.json").counts.channels')
           GRP=$(node -p 'require("./live-meta.json").counts.groups')
-          git commit -m "直播源周更：${CH} 个频道 / ${GRP} 个分组 [skip ci]"
+          git commit -m "直播源日更：${CH} 个频道 / ${GRP} 个分组 [skip ci]"
           git pull --rebase --autostash origin main
           git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:main
 
@@ -68,7 +68,7 @@ jobs:
           rm -rf dist && mkdir -p dist
           cp CORSAPI/_worker.js dist/_worker.js
           cp jin18.json jingjian.json LunaTV-config.json meta.json proxy-allowlist.json dist/
-          # Pages 整站替换：必须把洛雪聚合音源一起带上，否则直播源周更会把 /lx/lx.js 抹成 404
+          # Pages 整站替换：必须把洛雪聚合音源一起带上，否则直播源日更会把 /lx/lx.js 抹成 404
           if [ -e lx.js ]; then cp lx.js dist/lx.js; fi
           cp live.m3u live.txt live-meta.json dist/
           ls -l dist/
@@ -82,7 +82,7 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            const title = '🚨 直播源周更失败'
+            const title = '🚨 直播源日更失败'
             const body = `直播源聚合或部署失败，请检查 run：${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
             const list = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'live' })
             const hit = list.data.find(i => i.title === title)

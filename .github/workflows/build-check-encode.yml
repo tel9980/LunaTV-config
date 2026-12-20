@@ -72,7 +72,7 @@ jobs:
           JJ=$(jq '.api_site | length' jingjian.json)
           echo "jin18=$J18 jingjian=$JJ"
           test "$J18" -gt 0 || { echo "❌ jin18 为空"; exit 1; }
-          # 直播源是独立周更的产物，首次周更没跑之前允许缺失；存在则必须能解析
+          # 直播源是独立日更的产物，首次更新没跑之前允许缺失；存在则必须能解析
           if [ -e live-meta.json ]; then jq empty live-meta.json || exit 1; fi
 
       # 打包 Pages 产物：worker + 数据同源部署，worker 不再回源 GitHub
@@ -81,9 +81,9 @@ jobs:
           rm -rf dist && mkdir -p dist
           cp CORSAPI/_worker.js dist/_worker.js
           cp jin18.json jingjian.json LunaTV-config.json meta.json proxy-allowlist.json dist/
-          # 直播源由 live-weekly.yml 周更两次；这里只负责随包带上去，不在这里重跑聚合
-          # 首次周更还没跑过时文件不存在，跳过即可，端点会回 503 而不是把部署搞挂
-          # 洛雪聚合音源（路线 B，周更产物）：随包部署，由 _worker.js 的 /lx/lx.js 路由提供
+          # 直播源由 live-weekly.yml 每天更新；这里只负责随包带上去，不在这里重跑聚合
+          # 首次更新还没跑过时文件不存在，跳过即可，端点会回 503 而不是把部署搞挂
+          # 洛雪聚合音源（路线 B，日更产物）：随包部署，由 _worker.js 的 /lx/lx.js 路由提供
           if [ -e lx.js ]; then cp lx.js dist/lx.js; fi
           for f in live.m3u live.txt live-meta.json; do
             [ -e "$f" ] && cp "$f" dist/
@@ -108,7 +108,7 @@ jobs:
           git add LunaTV-config.json LunaTV-config.txt jingjian.json jingjian.txt jin18.json jin18.txt \
                   meta.json proxy-allowlist.json report.md report-stats.json report-history.json \
                   sources-pool.json adult.json README.md
-          # 直播源是周更产物，首次周更还没跑过时这几个文件不存在，不能硬 git add
+          # 直播源是日更产物，首次更新还没跑过时这几个文件不存在，不能硬 git add
           for f in live.m3u live.txt live-meta.json; do
             [ -e "$f" ] && git add "$f"
           done
