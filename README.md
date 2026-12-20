@@ -98,7 +98,7 @@ https://github.com/tel9980/LunaTV-config
 **可观测**：`/health` 与 `meta.json` 带 `generatedAt`（可据此判断数据是新一轮还是旧快照）；下次日更起还会带上 `upstream_ok`（本轮成功贡献数据的上游数）。
 **失败通知**：CI 失败会在这个仓库自动开（或评论）一个「🚨 定时构建失败」的 issue。
 
-除主日更外还有三个独立定时任务：**阅读书源**每周日 02:00（`books-weekly.yml`，写 KV）、**直播源**每天 05:00（`live-weekly.yml`，产物进仓库并重新部署）、**洛雪聚合音源（路线 B）**每天 05:00（`lx-weekly.yml`，构建 `lx.js` 并自行部署整站，在线导入地址 `https://hy.663.de5.net/lx/lx.js`；详见 [lx/README.md](./lx/README.md)）。这三个都刻意不挂 `push` 触发——本仓库的 `paths` 过滤实测从不命中，且它们的上游下载量大，不该跟着每次提交跑。
+除主日更外还有三个独立定时任务：**阅读书源**每周日 02:00（`books-weekly.yml`，写 KV）、**直播源**每天 05:00（`live-weekly.yml`，产物进仓库并重新部署）、**洛雪聚合音源（路线 B）**每天 05:30（`lx-weekly.yml`，构建 `lx.js` 并自行部署整站，在线导入地址 `https://hy.663.de5.net/lx/lx.js`；详见 [lx/README.md](./lx/README.md)）。这三个都刻意不挂 `push` 触发——本仓库的 `paths` 过滤实测从不命中，且它们的上游下载量大，不该跟着每次提交跑。
 
 ## 部署备忘（踩过的坑）
 

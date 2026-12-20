@@ -10,3 +10,7 @@ books-full.json
 
 # 逐源实测的临时复测报告（非全量，不用于构建）
 lx/lx-tested-good.retest.json
+
+# 本地排查用的一次性脚本（不入库）
+lx/repro_*.js
+lx/test_https_upgrade.js

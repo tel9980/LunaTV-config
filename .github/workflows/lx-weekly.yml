@@ -1,13 +1,14 @@
 name: lx-daily
 
 # 路线 B：每天拉取公开音源 → 构建聚合源 → 硬门禁 → 提交 lx.js → 自行部署整站。
-# 定时 21:00 UTC = 北京次日 05:00（上游 health-state 当日 01:07 更新之后）。
+# 定时 21:30 UTC = 北京次日 05:30（上游 health-state 当日 01:07 更新之后）。
+# 特意与 live-weekly（21:00 UTC）错开 30 分钟，避免两者抢 production-deploy 锁排队。
 # 注意：secrets.GITHUB_TOKEN 的 push 不会触发任何 workflow（GitHub 防递归），
 # 所以这里复用 live-weekly 的模式——构建完成后直接组装完整 dist 并部署到 Pages，
 # 不依赖 push 去触发 build-check-encode。
 on:
   schedule:
-    - cron: '0 21 * * *'
+    - cron: '30 21 * * *'
   workflow_dispatch:
 
 permissions:

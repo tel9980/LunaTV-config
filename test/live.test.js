@@ -12,7 +12,9 @@ const {
   buildLive,
   toM3U,
   toTXT,
+  urlScore,
 } = require('../lib/live')
+const { evaluateGate, probeChannels } = require('../aggregate_live')
 
 const SAMPLE = `#EXTM3U x-tvg-url="http://e.xml"
 #EXTINF:-1 tvg-id="cctv1" tvg-name="CCTV1" tvg-logo="http://l/cctv1.png" group-title="📺央视频道",CCTV-1 综合
@@ -33,6 +35,43 @@ test('parseExtinf 取属性与逗号后的标题（属性里的逗号不算分�
   assert.strictEqual(attrs['tvg-logo'], 'http://x/y.png')
   assert.strictEqual(attrs['group-title'], 'G1')
   assert.strictEqual(title, '真标题')
+})
+
+test('parseExtinf 兼容单引号与无引号属性', () => {
+  const single = parseExtinf("#EXTINF:-1 tvg-name='A,B' group-title='G1',真标题")
+  assert.strictEqual(single.attrs['tvg-name'], 'A,B')
+  assert.strictEqual(single.attrs['group-title'], 'G1')
+  assert.strictEqual(single.title, '真标题')
+  const bare = parseExtinf('#EXTINF:-1 tvg-id=cctv5+ group-title=G2,频道乙')
+  assert.strictEqual(bare.attrs['tvg-id'], 'cctv5+')
+  assert.strictEqual(bare.attrs['group-title'], 'G2')
+  assert.strictEqual(bare.title, '频道乙')
+})
+
+test('parseM3U 提取 x-tvg-url / EXTVLCOPT 的 UA 与 Referer', () => {
+  const list = parseM3U(`#EXTM3U x-tvg-url="http://epg.example/xml"
+#EXTINF:-1 group-title="G",频道甲
+#EXTVLCOPT:http-referrer=http://ref.example/
+#EXTVLCOPT:http-user-agent=MyPlayer/1.0
+http://a.example/1.m3u8
+`, 'src')
+  assert.strictEqual(list.epg, 'http://epg.example/xml')
+  assert.strictEqual(list[0].headers.Referer, 'http://ref.example/')
+  assert.strictEqual(list[0].headers['User-Agent'], 'MyPlayer/1.0')
+})
+
+test('toM3U 保留 EPG 首行与 EXTVLCOPT 透传行', () => {
+  const channels = [{
+    name: '频道甲', group: '其他', url: 'http://a.example/1.m3u8',
+    headers: { Referer: 'http://ref.example/', 'User-Agent': 'MyPlayer/1.0' },
+  }]
+  const m3u = toM3U(channels, { epg: 'http://epg.example/xml' })
+  assert.ok(m3u.startsWith('#EXTM3U x-tvg-url="http://epg.example/xml"'))
+  assert.ok(m3u.includes('#EXTVLCOPT:http-referrer=http://ref.example/'))
+  assert.ok(m3u.includes('#EXTVLCOPT:http-user-agent=MyPlayer/1.0'))
+  const back = parseM3U(m3u, 'x')
+  assert.strictEqual(back.epg, 'http://epg.example/xml')
+  assert.strictEqual(back[0].headers['User-Agent'], 'MyPlayer/1.0')
 })
 
 test('parseM3U 跳过伪频道行、支持 EXTVLCOPT 夹在中间', () => {
@@ -94,6 +133,42 @@ test('dedupKey 剥画质尾巴但保留 CCTV4K 这类身份', () => {
   assert.strictEqual(dedupKey('CCTV-6 [Geo-blocked]'), dedupKey('CCTV-6'))
 })
 
+test('dedupKey 保留 CCTV-5+ 与同名跨分组的频道', () => {
+  assert.notStrictEqual(dedupKey('CCTV-5+'), dedupKey('CCTV-5'))
+  assert.notStrictEqual(dedupKey('CCTV-5+ 体育'), dedupKey('CCTV-5'))
+  assert.notStrictEqual(dedupKey('北京新闻', '北京'), dedupKey('北京新闻', '上海'))
+  assert.notStrictEqual(dedupKey('体育频道', '☘️浙江频道'), dedupKey('体育频道', '上海'))
+  assert.strictEqual(dedupKey('体育频道', '☘️浙江频道'), dedupKey('体育频道', '浙江频道'))
+})
+
+test('buildLive 不合并 CCTV-5+ 与 CCTV-5，同名不同组各留一条', () => {
+  const text = `#EXTM3U
+#EXTINF:-1 group-title="央视",CCTV-5
+http://a.example/5.m3u8
+#EXTINF:-1 group-title="央视",CCTV-5+
+http://a.example/5plus.m3u8
+#EXTINF:-1 group-title="北京",北京新闻
+http://a.example/bj.m3u8
+#EXTINF:-1 group-title="上海",北京新闻
+http://a.example/sh.m3u8
+`
+  const { channels } = buildLive([{ name: 'p', text }])
+  assert.ok(channels.some((c) => c.name === 'CCTV-5'))
+  assert.ok(channels.some((c) => c.name === 'CCTV-5+'))
+  assert.strictEqual(channels.filter((c) => c.name === '北京新闻').length, 2)
+})
+
+test('urlScore：域名 > IPv4/IPv6 裸 IP，测试令牌降权', () => {
+  const domain = urlScore({ url: 'https://a.example/live.m3u8' })
+  const ipv4 = urlScore({ url: 'https://1.2.3.4/live.m3u8' })
+  const ipv6 = urlScore({ url: 'https://[2001:db8::1]/live.m3u8' })
+  assert.ok(domain > ipv4, '域名应比 IPv4 裸 IP 加分')
+  assert.ok(domain > ipv6, '域名应比 IPv6 裸 IP 加分')
+  assert.ok(ipv4 === ipv6, 'IPv4/IPv6 裸 IP 一视同仁')
+  assert.ok(urlScore({ url: 'https://a.example/auth=test' }) < domain)
+  assert.ok(urlScore({ url: 'https://a.example/ceshi123.m3u8' }) < urlScore({ url: 'https://a.example/live123.m3u8' }))
+})
+
 test('qualityScore 高清优于标清、备用降权', () => {
   assert.ok(qualityScore('湖南卫视4K') > qualityScore('湖南卫视'))
   assert.ok(qualityScore('湖南卫视高清') > qualityScore('湖南卫视标清'))
@@ -106,16 +181,16 @@ test('buildLive 按频道去重、保留更优地址、统计自洽', () => {
     {
       name: 'p2',
       text: `#EXTM3U
-#EXTINF:-1 group-title="浙江",浙江卫视
+#EXTINF:-1 group-title="☘️浙江频道",浙江卫视
 http://better.example/zj.m3u8
-#EXTINF:-1 group-title="浙江",浙江卫视4K
+#EXTINF:-1 group-title="☘️浙江频道",浙江卫视4K
 https://best.example/zj4k.m3u8
 `,
     },
   ]
   const { channels, groups, stats } = buildLive(packs, { weights: { p2: 2 } })
   const names = channels.map((c) => c.name)
-  // 浙江卫视 / 浙江卫视高清 / 浙江卫视4K 是同一去重键，只留一条
+  // 同分组内的浙江卫视 / 浙江卫视4K 是同一去重键，只留一条
   assert.strictEqual(names.filter((n) => n.startsWith('浙江卫视')).length, 1)
   // 留下的应是画质最高的 4K 那条
   assert.strictEqual(names.find((n) => n.startsWith('浙江卫视')), '浙江卫视4K')
@@ -140,5 +215,36 @@ test('toM3U / toTXT 输出格式能被下游解析回同样频道', () => {
   // 名称里不能残留逗号，否则会被下游 indexOf(',') 切错
   for (const l of lines.filter((x) => !x.endsWith(',#genre#'))) {
     assert.strictEqual(l.split(',').length, 2)
+  }
+})
+
+test('evaluateGate 单日跌幅与历史峰值基线', () => {
+  assert.strictEqual(evaluateGate({ okCount: 5, channelCount: 1000, prevCount: 1000, history: [] }).ok, true)
+  assert.strictEqual(evaluateGate({ okCount: 1, channelCount: 1000, history: [] }).ok, false)
+  assert.strictEqual(evaluateGate({ okCount: 5, channelCount: 700, prevCount: 1000, history: [] }).ok, false)
+  // 温水煮青蛙：单日只跌 10%，但相对近 7 次峰值 1000 已跌破 60%
+  const g = evaluateGate({ okCount: 5, channelCount: 550, prevCount: 600, history: [{ date: '2026-01-01', count: 1000 }] })
+  assert.strictEqual(g.ok, false)
+  assert.ok(g.reasons.some((r) => r.includes('峰值')))
+})
+
+test('probeChannels 关闭时全部跳过；成功率 < 30% 时 fail-open 全部保留', async () => {
+  const channels = Array.from({ length: 5 }, (_, i) => ({ name: 'ch' + i, url: `http://x/${i}`, candidates: [`http://x/${i}`] }))
+  const skipped = await probeChannels(channels, { LIVE_PROBE: '0' })
+  assert.strictEqual(skipped.channels.length, 5)
+  assert.strictEqual(skipped.stats.skipped, 5)
+
+  // 直接注入失败的 probe 行为：5 个全失败 ⇒ 判定探活机制故障，全部保留
+  // 注意 aggregate_live.js 持有模块引用，必须改同一个对象才能生效
+  const probeModule = require('../lib/live-probe')
+  const original = probeModule.probeStream
+  probeModule.probeStream = async () => ({ ok: false, reason: 'ENOTFOUND' })
+  try {
+    const failOpen = await probeChannels(channels, { LIVE_PROBE: '1', LIVE_PROBE_CONCURRENCY: '2' })
+    assert.strictEqual(failOpen.channels.length, 5)
+    assert.strictEqual(failOpen.stats.failOpen, true)
+    assert.strictEqual(failOpen.stats.skipped, 5)
+  } finally {
+    probeModule.probeStream = original
   }
 })

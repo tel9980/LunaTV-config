@@ -434,7 +434,7 @@ async function handleBooks(request, hit, env) {
 
 // ---------- 直播源（IPTV） ----------
 // 产物小（m3u 约 420KB / txt 175KB），直接随 Pages 打包成静态资产，不走 KV。
-// 上游失效快，聚合脚本按周跑；门禁挡住上游集体异常，避免把好列表冲掉。
+// 上游失效快，聚合脚本每天更新；门禁挡住上游集体异常，避免把好列表冲掉。
 async function handleLive(request, hit, env) {
   const ext = String(hit[1] || '').toLowerCase()
   const isMeta = /\/live-meta\./i.test(new URL(request.url).pathname)
@@ -448,18 +448,25 @@ async function handleLive(request, hit, env) {
     }, 503)
   }
 
-  const headers = {
-    'Content-Type': isMeta
+  // 复用静态资产的 ETag/Last-Modified，让 304 重新校验生效（与 /lx/lx.js 一致）
+  const headers = new Headers()
+  for (const k of ['etag', 'last-modified']) {
+    const v = res.headers.get(k)
+    if (v) headers.set(k, v)
+  }
+  headers.set(
+    'Content-Type',
+    isMeta
       ? 'application/json;charset=UTF-8'
       : ext === 'txt'
         ? 'text/plain;charset=UTF-8'
-        : 'audio/x-mpegurl;charset=UTF-8',
-    // 播放器每次起播都会拉一遍，给足缓存；周更一次，1 小时新鲜度足够
-    'Cache-Control': 'public, max-age=1800, s-maxage=86400',
-    ...CORS_HEADERS,
-  }
+        : 'audio/x-mpegurl;charset=UTF-8'
+  )
+  // 播放器每次起播都会拉一遍，日更列表 10 分钟客户端新鲜度 / 12 小时边缘缓存足够
+  headers.set('Cache-Control', 'public, max-age=600, s-maxage=43200')
+  for (const [k, v] of Object.entries(CORS_HEADERS)) headers.set(k, v)
   if (name === 'live.m3u' || name === 'live.txt') {
-    headers['Content-Disposition'] = `inline; filename="${name}"`
+    headers.set('Content-Disposition', `inline; filename="${name}"`)
   }
   return new Response(request.method === 'HEAD' ? null : res.body, { status: 200, headers })
 }
@@ -624,17 +631,21 @@ async function injectLives(data, env) {
 
   // data 里没有 origin 信息，给相对路径客户端解析不了，所以写死对外正式域名。
   const base = LIVE_BASE
+  // EPG 由聚合脚本从 #EXTM3U 的 x-tvg-url 写入 live-meta.json；客户端据此拉节目单
+  const epg = meta.epg || ''
   data.lives = {
     ...(data.lives && typeof data.lives === 'object' ? data.lives : {}),
     live: {
       name: `IPTV 直播（${meta.counts.channels} 台）`,
       url: `${base}/live.m3u`,
       ua: 'AptvPlayer/1.4.10',
+      epg,
     },
     live_txt: {
       name: `IPTV 直播 TXT（${meta.counts.channels} 台）`,
       url: `${base}/live.txt`,
       ua: 'AptvPlayer/1.4.10',
+      epg,
     },
   }
   return data
