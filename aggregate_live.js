@@ -87,7 +87,7 @@ async function pull() {
 // 返回 {channels, stats}；stats 里的 ok/fail/skip 写进 live-meta.json。
 async function probeChannels(channels, env = process.env) {
   const enabled = String(env.LIVE_PROBE === undefined ? '1' : env.LIVE_PROBE) !== '0'
-  const limit = Math.max(1, Number(env.LIVE_PROBE_CONCURRENCY) || 8)
+  const limit = Math.max(1, Number(env.LIVE_PROBE_CONCURRENCY) || 32)
   const stats = { enabled, ok: 0, fail: 0, skipped: 0, dropped: 0, fallbacks: 0, attempted: 0, total: channels.length }
   if (!enabled || !channels.length) {
     stats.skipped = channels.length
@@ -103,8 +103,9 @@ async function probeChannels(channels, env = process.env) {
     }
   }
   let timeoutId
+  // 探活阶段总预算 4 分钟：并发 32 下能覆盖绝大多数频道，又不至于拖垮 CI（整体 15min）
   const overallTimeout = new Promise((resolve) => {
-    timeoutId = setTimeout(resolve, Math.max(30000, limit * 1000 + 30000))
+    timeoutId = setTimeout(resolve, Math.max(240000, Number(env.LIVE_PROBE_BUDGET_MS) || 240000))
   })
   await Promise.race([
     Promise.all(Array.from({ length: Math.min(limit, channels.length) }, worker)),
@@ -250,7 +251,10 @@ async function main() {
 }
 
 if (require.main === module) {
-  main().catch((e) => {
+  main().then(() => {
+    // 探活阶段的后台 socket 即使主流程结束也可能未关闭，显式退出避免 CI 卡到 timeout 被取消
+    process.exit(0)
+  }).catch((e) => {
     console.error('直播源聚合失败：', e)
     process.exit(1)
   })
