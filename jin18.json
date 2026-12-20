@@ -1,11 +1,6 @@
 {
   "cache_time": 7200,
   "api_site": {
-    "https://yhzy.cc/api.php/provide/vod": {
-      "name": "🎬🔅樱花资源ᴴ",
-      "api": "https://yhzy.cc/api.php/provide/vod",
-      "detail": "https://yhzy.cc"
-    },
     "https://360zyzz.com/api.php/provide/vod": {
       "name": "🎬360 资源",
       "api": "https://360zyzz.com/api.php/provide/vod",
@@ -46,9 +41,9 @@
       "api": "https://api.guangsuapi.com/api.php/provide/vod",
       "detail": "https://api.guangsuapi.com"
     },
-    "https://www.huyaapi.com/api.php/provide/vod/at/json": {
+    "https://www.huyaapi.com/api.php/provide/vod": {
       "name": "🎬虎牙资源",
-      "api": "https://www.huyaapi.com/api.php/provide/vod/at/json",
+      "api": "https://www.huyaapi.com/api.php/provide/vod",
       "detail": "https://www.huyaapi.com"
     },
     "https://jszyapi.com/api.php/provide/vod": {
@@ -61,9 +56,9 @@
       "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
       "detail": "http://154.219.117.232:9981"
     },
-    "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json": {
+    "https://jinyingzy.com/api.php/provide/vod": {
       "name": "🎬金鹰点播",
-      "api": "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json",
+      "api": "https://jinyingzy.com/api.php/provide/vod",
       "detail": "https://jinyingzy.com"
     },
     "https://caiji.kuaichezy.org/api.php/provide/vod": {
@@ -121,10 +116,10 @@
       "api": "https://taopianapi.com/cjapi/mc10/vod/json.html",
       "detail": "https://www.taopianzy.com/help.html"
     },
-    "https://tyyszyapi.com/api.php/provide/vod": {
+    "https://tyyszy.com/api.php/provide/vod": {
       "name": "🎬天涯影视",
-      "api": "https://tyyszyapi.com/api.php/provide/vod",
-      "detail": "https://tyyszyapi.com"
+      "api": "https://tyyszy.com/api.php/provide/vod",
+      "detail": "https://tyyszy.com"
     },
     "https://yonghu.ffzyapi8.com/api.php/provide/vod/from/ffm3u8/at/json": {
       "name": "🎬无广1线 (非凡)",
@@ -155,6 +150,11 @@
       "name": "🎬鸭鸭资源",
       "api": "https://cj.yayazy.net/api.php/provide/vod",
       "detail": "https://yayazy3.com"
+    },
+    "https://m3u8.apiyhzy.com/api.php/provide/vod": {
+      "name": "🎬樱花资源",
+      "api": "https://m3u8.apiyhzy.com/api.php/provide/vod",
+      "detail": "https://yhzy.cc"
     },
     "https://api.yzzy-api.com/inc/apijson.php": {
       "name": "🎬优质资源",

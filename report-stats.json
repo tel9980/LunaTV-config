@@ -1,30 +1,16 @@
 {
   "summary": {
-    "generatedAt": "2026-12-19T20:08:37.441Z",
-    "generatedAtCST": "2026-12-20 04:08 CST",
+    "generatedAt": "2026-12-20T00:22:08.996Z",
+    "generatedAtCST": "2026-12-20 08:22 CST",
     "keyword": "斗罗大陆",
     "total": 85,
     "alive": 84,
     "dead": 1,
     "avgRate": "97.9",
-    "avgMs": 342,
+    "avgMs": 385,
     "days": 15
   },
   "stats": [
-    {
-      "name": "🎬🔅樱花资源ᴴ",
-      "api": "https://yhzy.cc/api.php/provide/vod",
-      "detail": "https://yhzy.cc",
-      "disabled": false,
-      "ok": 12,
-      "fail": 0,
-      "fail_streak": 0,
-      "successRate": "100.0%",
-      "trend": "✅✅✅-✅-✅",
-      "searchStatus": "✅",
-      "ms": 328,
-      "status": "✅"
-    },
     {
       "name": "🎬360 资源",
       "api": "https://360zyzz.com/api.php/provide/vod",
@@ -36,7 +22,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 269,
+      "ms": 259,
       "status": "✅"
     },
     {
@@ -50,7 +36,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 492,
+      "ms": 599,
       "status": "✅"
     },
     {
@@ -64,7 +50,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 103,
+      "ms": 496,
       "status": "✅"
     },
     {
@@ -78,7 +64,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 150,
+      "ms": 177,
       "status": "✅"
     },
     {
@@ -92,7 +78,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 189,
+      "ms": 173,
       "status": "✅"
     },
     {
@@ -106,7 +92,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 651,
+      "ms": 375,
       "status": "✅"
     },
     {
@@ -120,7 +106,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 295,
+      "ms": 773,
       "status": "✅"
     },
     {
@@ -134,21 +120,21 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 182,
+      "ms": 220,
       "status": "✅"
     },
     {
       "name": "🎬虎牙资源",
-      "api": "https://www.huyaapi.com/api.php/provide/vod/at/json",
+      "api": "https://www.huyaapi.com/api.php/provide/vod",
       "detail": "https://www.huyaapi.com",
       "disabled": false,
-      "ok": 6,
+      "ok": 10,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
-      "trend": "✅-✅---✅",
+      "trend": "-✅-✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 180,
+      "ms": 607,
       "status": "✅"
     },
     {
@@ -162,7 +148,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 126,
+      "ms": 280,
       "status": "✅"
     },
     {
@@ -176,21 +162,21 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "不匹配",
-      "ms": 301,
+      "ms": 329,
       "status": "✅"
     },
     {
       "name": "🎬金鹰点播",
-      "api": "https://jyzyapi.com/provide/vod/from/jinyingyun/at/json",
+      "api": "https://jinyingzy.com/api.php/provide/vod",
       "detail": "https://jinyingzy.com",
       "disabled": false,
-      "ok": 12,
+      "ok": 4,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
-      "trend": "-✅✅✅✅✅✅",
+      "trend": "✅-----✅",
       "searchStatus": "✅",
-      "ms": 42,
+      "ms": 126,
       "status": "✅"
     },
     {
@@ -204,7 +190,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅-✅",
       "searchStatus": "❌",
-      "ms": 138,
+      "ms": 109,
       "status": "✅"
     },
     {
@@ -218,7 +204,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 764,
+      "ms": 667,
       "status": "✅"
     },
     {
@@ -232,7 +218,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 785,
+      "ms": 706,
       "status": "✅"
     },
     {
@@ -246,7 +232,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "无结果",
-      "ms": 1898,
+      "ms": 1187,
       "status": "✅"
     },
     {
@@ -260,7 +246,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 416,
+      "ms": 775,
       "status": "✅"
     },
     {
@@ -274,7 +260,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 335,
+      "ms": 769,
       "status": "✅"
     },
     {
@@ -288,7 +274,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 986,
+      "ms": 843,
       "status": "✅"
     },
     {
@@ -302,7 +288,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 366,
+      "ms": 253,
       "status": "✅"
     },
     {
@@ -316,7 +302,7 @@
       "successRate": "100.0%",
       "trend": "✅-✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 491,
+      "ms": 515,
       "status": "✅"
     },
     {
@@ -330,7 +316,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 110,
+      "ms": 79,
       "status": "✅"
     },
     {
@@ -344,21 +330,21 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 388,
+      "ms": 105,
       "status": "✅"
     },
     {
       "name": "🎬天涯影视",
-      "api": "https://tyyszyapi.com/api.php/provide/vod",
-      "detail": "https://tyyszyapi.com",
+      "api": "https://tyyszy.com/api.php/provide/vod",
+      "detail": "https://tyyszy.com",
       "disabled": false,
-      "ok": 7,
+      "ok": 9,
       "fail": 0,
       "fail_streak": 0,
       "successRate": "100.0%",
-      "trend": "✅----✅✅",
+      "trend": "-✅✅✅✅-✅",
       "searchStatus": "❌",
-      "ms": 335,
+      "ms": 146,
       "status": "✅"
     },
     {
@@ -372,7 +358,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 164,
+      "ms": 649,
       "status": "✅"
     },
     {
@@ -386,7 +372,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "不匹配",
-      "ms": 115,
+      "ms": 105,
       "status": "✅"
     },
     {
@@ -400,7 +386,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "不匹配",
-      "ms": 73,
+      "ms": 49,
       "status": "✅"
     },
     {
@@ -414,7 +400,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 159,
+      "ms": 157,
       "status": "✅"
     },
     {
@@ -428,7 +414,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 250,
+      "ms": 516,
       "status": "✅"
     },
     {
@@ -442,7 +428,21 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 216,
+      "ms": 141,
+      "status": "✅"
+    },
+    {
+      "name": "🎬樱花资源",
+      "api": "https://m3u8.apiyhzy.com/api.php/provide/vod",
+      "detail": "https://yhzy.cc",
+      "disabled": false,
+      "ok": 4,
+      "fail": 0,
+      "fail_streak": 0,
+      "successRate": "100.0%",
+      "trend": "---✅-✅✅",
+      "searchStatus": "❌",
+      "ms": 261,
       "status": "✅"
     },
     {
@@ -456,7 +456,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 526,
+      "ms": 445,
       "status": "✅"
     },
     {
@@ -470,7 +470,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅-✅",
       "searchStatus": "不匹配",
-      "ms": 203,
+      "ms": 132,
       "status": "✅"
     },
     {
@@ -484,7 +484,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅-✅",
       "searchStatus": "不匹配",
-      "ms": 52,
+      "ms": 30,
       "status": "✅"
     },
     {
@@ -498,7 +498,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 148,
+      "ms": 89,
       "status": "✅"
     },
     {
@@ -512,7 +512,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 113,
+      "ms": 104,
       "status": "✅"
     },
     {
@@ -526,7 +526,7 @@
       "successRate": "93.3%",
       "trend": "✅❌✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 174,
+      "ms": 142,
       "status": "✅"
     },
     {
@@ -540,7 +540,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 78,
+      "ms": 61,
       "status": "✅"
     },
     {
@@ -554,7 +554,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 201,
+      "ms": 136,
       "status": "✅"
     },
     {
@@ -568,7 +568,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "无结果",
-      "ms": 392,
+      "ms": 359,
       "status": "✅"
     },
     {
@@ -582,7 +582,7 @@
       "successRate": "93.3%",
       "trend": "✅✅❌✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 363,
+      "ms": 758,
       "status": "✅"
     },
     {
@@ -596,7 +596,7 @@
       "successRate": "93.3%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 123,
+      "ms": 109,
       "status": "✅"
     },
     {
@@ -610,7 +610,7 @@
       "successRate": "93.3%",
       "trend": "✅✅❌✅✅✅✅",
       "searchStatus": "无结果",
-      "ms": 646,
+      "ms": 709,
       "status": "✅"
     },
     {
@@ -624,7 +624,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 48,
+      "ms": 54,
       "status": "✅"
     },
     {
@@ -638,7 +638,7 @@
       "successRate": "93.3%",
       "trend": "✅✅❌✅✅✅✅",
       "searchStatus": "无结果",
-      "ms": 609,
+      "ms": 799,
       "status": "✅"
     },
     {
@@ -652,7 +652,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 237,
+      "ms": 265,
       "status": "✅"
     },
     {
@@ -666,7 +666,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 197,
+      "ms": 220,
       "status": "✅"
     },
     {
@@ -680,7 +680,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 525,
+      "ms": 522,
       "status": "✅"
     },
     {
@@ -694,7 +694,7 @@
       "successRate": "100.0%",
       "trend": "✅✅-✅-✅✅",
       "searchStatus": "✅",
-      "ms": 224,
+      "ms": 226,
       "status": "✅"
     },
     {
@@ -708,7 +708,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 568,
+      "ms": 772,
       "status": "✅"
     },
     {
@@ -722,7 +722,7 @@
       "successRate": "93.3%",
       "trend": "✅❌✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 109,
+      "ms": 222,
       "status": "✅"
     },
     {
@@ -736,7 +736,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 12,
+      "ms": 51,
       "status": "✅"
     },
     {
@@ -750,7 +750,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 982,
+      "ms": 1016,
       "status": "✅"
     },
     {
@@ -764,7 +764,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 701,
+      "ms": 700,
       "status": "✅"
     },
     {
@@ -778,7 +778,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 244,
+      "ms": 243,
       "status": "✅"
     },
     {
@@ -792,7 +792,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 95,
+      "ms": 92,
       "status": "✅"
     },
     {
@@ -806,7 +806,21 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 823,
+      "ms": 830,
+      "status": "✅"
+    },
+    {
+      "name": "🔞森林资源",
+      "api": "https://beiyong.slapibf.com/api.php/provide/vod",
+      "detail": "https://slapibf.com",
+      "disabled": false,
+      "ok": 7,
+      "fail": 0,
+      "fail_streak": 0,
+      "successRate": "100.0%",
+      "trend": "✅--✅-✅✅",
+      "searchStatus": "✅",
+      "ms": 222,
       "status": "✅"
     },
     {
@@ -820,7 +834,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 864,
+      "ms": 766,
       "status": "✅"
     },
     {
@@ -834,7 +848,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 1041,
+      "ms": 2705,
       "status": "✅"
     },
     {
@@ -848,7 +862,7 @@
       "successRate": "93.3%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 103,
+      "ms": 85,
       "status": "✅"
     },
     {
@@ -862,7 +876,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "无结果",
-      "ms": 101,
+      "ms": 79,
       "status": "✅"
     },
     {
@@ -876,7 +890,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 46,
+      "ms": 60,
       "status": "✅"
     },
     {
@@ -890,7 +904,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 821,
+      "ms": 793,
       "status": "✅"
     },
     {
@@ -904,7 +918,7 @@
       "successRate": "100.0%",
       "trend": "----✅✅✅",
       "searchStatus": "✅",
-      "ms": 191,
+      "ms": 161,
       "status": "✅"
     },
     {
@@ -918,7 +932,7 @@
       "successRate": "85.7%",
       "trend": "❌✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 109,
+      "ms": 214,
       "status": "✅"
     },
     {
@@ -932,21 +946,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 25,
-      "status": "✅"
-    },
-    {
-      "name": "森林资源",
-      "api": "https://slapibf.com/api.php/provide/vod",
-      "detail": "https://slapibf.com",
-      "disabled": false,
-      "ok": 9,
-      "fail": 0,
-      "fail_streak": 0,
-      "successRate": "100.0%",
-      "trend": "-✅✅-✅-✅",
-      "searchStatus": "✅",
-      "ms": 214,
+      "ms": 52,
       "status": "✅"
     },
     {
@@ -960,7 +960,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 473,
+      "ms": 323,
       "status": "✅"
     },
     {
@@ -974,7 +974,7 @@
       "successRate": "100.0%",
       "trend": "✅✅----✅",
       "searchStatus": "✅",
-      "ms": 277,
+      "ms": 312,
       "status": "✅"
     },
     {
@@ -988,7 +988,7 @@
       "successRate": "93.3%",
       "trend": "✅✅❌✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 619,
+      "ms": 869,
       "status": "✅"
     },
     {
@@ -1002,7 +1002,7 @@
       "successRate": "93.3%",
       "trend": "✅✅❌✅✅✅✅",
       "searchStatus": "无结果",
-      "ms": 680,
+      "ms": 839,
       "status": "✅"
     },
     {
@@ -1016,7 +1016,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 624,
+      "ms": 673,
       "status": "✅"
     },
     {
@@ -1030,7 +1030,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 481,
+      "ms": 321,
       "status": "✅"
     },
     {
@@ -1044,7 +1044,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 275,
+      "ms": 264,
       "status": "✅"
     },
     {
@@ -1058,7 +1058,7 @@
       "successRate": "0.0%",
       "trend": "❌❌❌❌❌❌❌",
       "searchStatus": "❌",
-      "ms": 22,
+      "ms": 20,
       "status": "🚨"
     },
     {
@@ -1072,7 +1072,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 450,
+      "ms": 369,
       "status": "✅"
     },
     {
@@ -1086,7 +1086,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 14,
+      "ms": 25,
       "status": "✅"
     },
     {
@@ -1100,7 +1100,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 168,
+      "ms": 307,
       "status": "✅"
     },
     {
@@ -1114,7 +1114,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "❌",
-      "ms": 224,
+      "ms": 269,
       "status": "✅"
     },
     {
@@ -1128,7 +1128,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 515,
+      "ms": 381,
       "status": "✅"
     },
     {
@@ -1142,7 +1142,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "不匹配",
-      "ms": 163,
+      "ms": 229,
       "status": "✅"
     },
     {
@@ -1156,7 +1156,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅-✅",
       "searchStatus": "不匹配",
-      "ms": 189,
+      "ms": 138,
       "status": "✅"
     },
     {
@@ -1170,7 +1170,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "无结果",
-      "ms": 137,
+      "ms": 85,
       "status": "✅"
     },
     {
@@ -1184,7 +1184,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "✅",
-      "ms": 108,
+      "ms": 57,
       "status": "✅"
     },
     {
@@ -1198,7 +1198,7 @@
       "successRate": "100.0%",
       "trend": "✅✅✅✅✅✅✅",
       "searchStatus": "不匹配",
-      "ms": 92,
+      "ms": 205,
       "status": "✅"
     }
   ]
