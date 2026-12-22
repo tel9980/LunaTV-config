@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-22T02:37:47.983Z",
-  "generatedAtCST": "2026-12-22 10:37:47 CST",
+  "generatedAt": "2026-12-22T11:19:20.590Z",
+  "generatedAtCST": "2026-12-22 19:19:20 CST",
   "counts": {
-    "channels": 3113,
+    "channels": 3031,
     "groups": 43,
-    "m3u": 601883,
-    "m3uGz": 100354,
-    "txt": 249180
+    "m3u": 586723,
+    "m3uGz": 97018,
+    "txt": 243253
   },
   "groups": [
     "央视",
@@ -75,8 +75,8 @@
     {
       "name": "vbskycn",
       "ok": true,
-      "bytes": 76348,
-      "parsed": 320
+      "bytes": 75501,
+      "parsed": 317
     },
     {
       "name": "iptv-org",
@@ -87,8 +87,8 @@
     {
       "name": "hujingguang",
       "ok": true,
-      "bytes": 13795,
-      "parsed": 60
+      "bytes": 14564,
+      "parsed": 62
     },
     {
       "name": "fanmingming",
@@ -100,24 +100,25 @@
   "filterStats": {
     "bad": 20,
     "adult": 17,
-    "dup": 1596
+    "geo": 83,
+    "dup": 1594
   },
   "epg": "https://gh-proxy.com/https://raw.githubusercontent.com/Guovin/iptv-api/refs/heads/master/output/epg/epg.gz",
   "probe": {
     "enabled": true,
     "ok": 0,
     "fail": 0,
-    "skipped": 3113,
+    "skipped": 3031,
     "dropped": 0,
     "fallbacks": 0,
-    "attempted": 1467,
-    "total": 3113,
+    "attempted": 1457,
+    "total": 3031,
     "failOpen": true
   },
   "lastGate": {
     "ok": true,
     "reasons": [],
-    "okCount": 3113
+    "okCount": 3031
   },
   "history": [
     {
@@ -131,6 +132,10 @@
     {
       "date": "2026-12-22",
       "count": 3113
+    },
+    {
+      "date": "2026-12-22",
+      "count": 3031
     }
   ]
 }
