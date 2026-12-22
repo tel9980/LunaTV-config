@@ -229,7 +229,7 @@ async function main() {
     },
     groups: [...new Set(channels.map((c) => c.group))],
     sources,
-    filterStats: { bad: s.bad, adult: s.adult, dup: s.dup },
+    filterStats: { bad: s.bad, adult: s.adult, geo: s.geo, dup: s.dup },
     epg: built.meta && built.meta.epg ? built.meta.epg : '',
     probe: ps,
     lastGate: { ok: true, reasons: [], okCount: gate.okCount },

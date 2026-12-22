@@ -9,6 +9,7 @@ const {
   canonGroup,
   isBogusName,
   isAdultLive,
+  isGeoBlockedOrOverseas,
   buildLive,
   toM3U,
   toTXT,
@@ -226,6 +227,66 @@ test('evaluateGate 单日跌幅与历史峰值基线', () => {
   const g = evaluateGate({ okCount: 5, channelCount: 550, prevCount: 600, history: [{ date: '2026-01-01', count: 1000 }] })
   assert.strictEqual(g.ok, false)
   assert.ok(g.reasons.some((r) => r.includes('峰值')))
+})
+
+test('isGeoBlockedOrOverseas 剔除锁区/境外频道，不误伤国内台', () => {
+  const ch = (name, group = '', url = 'http://cn.example/a.m3u8') => ({ name, group, url })
+  for (const x of [
+    ch('Baicheng TV [Geo-blocked]'),
+    ch('Hunan News Channel [Geo-blocked]'),
+    ch('CCTV4美洲'),
+    ch('CCTV4欧洲'),
+    ch('翡翠台北美版'),
+    ch('BBC'),
+    ch('CNN'),
+    ch('RT News（英语国际）'),
+    ch('RT Doc-Русский（俄语纪录）'),
+    ch('NHK World'),
+    ch('Bloomberg Asia'),
+    ch('FIFA+'),
+    ch('VoA TV China (1080p)'),
+    ch('台湾+', '', 'https://bcovlive-a.akamaihd.net/rce33/abc/ap-northeast-1/1.m3u8'),
+    ch('Fashion TV', '', 'https://i.mjh.nz/SamsungTVPlus/GBBC123.m3u8'),
+  ]) {
+    assert.strictEqual(isGeoBlockedOrOverseas(x), true, `应剔除：${x.name}`)
+  }
+  for (const x of [
+    ch('CCTV-4 中文国际'),
+    ch('CCTV-4K 超高清'),
+    ch('CGTN'),
+    ch('湖南卫视'),
+    ch('翡翠台'),
+    ch('港台电视31'),
+    ch('上海外语'),
+    ch('BRTV国际频道'),
+    ch('湖南国际频道'),
+    ch('浙江国际'),
+    ch('NewTV 海外剧场'),
+    ch('1905电影网'),
+    ch('China Weather Channel (576p) [Not 24/7]'),
+    ch('Chuzhou News Channel (1080p)'),
+    ch('Anhui TV (1080p)', '', 'https://restream.pdtvhd.com/memfs/abc.m3u8'),
+  ]) {
+    assert.strictEqual(isGeoBlockedOrOverseas(x), false, `应保留：${x.name}`)
+  }
+})
+
+test('buildLive 过滤境外频道并统计 geo 数', () => {
+  const text = `#EXTM3U
+#EXTINF:-1 group-title="央视",CCTV-4 中文国际
+http://a.example/cctv4.m3u8
+#EXTINF:-1 group-title="央视",CCTV4美洲
+http://a.example/cctv4am.m3u8
+#EXTINF:-1 group-title="其他",BBC
+https://i.mjh.nz/SamsungTVPlus/GBBD8000016N.m3u8
+#EXTINF:-1 group-title="其他",Hunan News Channel [Geo-blocked]
+http://a.example/hn.m3u8
+#EXTINF:-1 group-title="湖南",湖南卫视
+http://a.example/hnws.m3u8
+`
+  const { channels, stats } = buildLive([{ name: 'p', text }])
+  assert.deepStrictEqual(channels.map((c) => c.name), ['CCTV-4 中文国际', '湖南卫视'])
+  assert.strictEqual(stats.geo, 3)
 })
 
 test('probeChannels 关闭时全部跳过；成功率 < 30% 时 fail-open 全部保留', async () => {

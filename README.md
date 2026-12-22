@@ -75,6 +75,8 @@ https://github.com/tel9980/LunaTV-config
 
 上游：`Guovin/iptv-api`、`suxuang/myIPTV`、`zbefine/iptv`、`vbskycn/iptv`、`iptv-org`、`hujingguang/ChinaIPTV`、`fanmingming/live`。合并时按**频道名主干**去重——`湖南卫视`、`湖南卫视4K`、`湖南卫视高清` 视为同一个台，只保留画质最高那条，所以台数会显著少于上游条目总数（本次 4753 条合并成 2217 个台）。
 
+**国内不可看过滤**：上游标了 `[Geo-blocked]` / 锁区 / 海外版的频道、明确的境外国际频道（BBC、CNN、RT 系列、NHK World、CCTV4美洲/欧洲、翡翠台北美版等）以及境外 FAST 平台源站（SamsungTVPlus 的 `i.mjh.nz`、`jmp2.uk` 等）一律不收录；`CCTV-4 中文国际`、港澳台本地台、省级国际频道、上海外语等国内可看的保留。过滤数记在 `live-meta.json` 的 `filterStats.geo`。
+
 **为什么直播源进仓库、书源进 KV**：直播产物只有 414KB（gzip 76KB），随 Pages 打包很方便；书源 9.6/11.7MB，必须走 KV。
 
 **门禁**：上游成功数 < 2、频道数 < 300、或比上次跌超 25%，本轮不写文件、不部署，CI 失败并开 issue（label `live`）。
