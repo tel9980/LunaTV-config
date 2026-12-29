@@ -64,9 +64,9 @@ https://github.com/tel9980/LunaTV-config
 | `https://hy.663.de5.net/live-meta.json` | 频道数、分组、上游状态，调试用 |
 
 <!-- LIVE_STATS_START -->
-当前快照：**3027 个频道 / 43 个分组**，播放列表 573KB（gzip 后 95KB），TXT 238KB。
+当前快照：**3038 个频道 / 43 个分组**，播放列表 574KB（gzip 后 95KB），TXT 238KB。
 
-生成于 2026-12-27 08:27:18 CST，上游 7/7 可用。
+生成于 2026-12-29 11:33:11 CST，上游 7/7 可用。
 <!-- LIVE_STATS_END -->
 
 用法：
