@@ -307,11 +307,6 @@
       "api": "https://thzy1.me/api.php/provide/vod",
       "detail": "https://thzy8.me"
     },
-    "https://xingba222.com/api.php/provide/vod": {
-      "name": "🔞杏吧资源",
-      "api": "https://xingba222.com/api.php/provide/vod",
-      "detail": "https://xingba111.com"
-    },
     "https://apiyutu.com/api.php/provide/vod": {
       "name": "🔞玉兔资源",
       "api": "https://apiyutu.com/api.php/provide/vod",
@@ -340,6 +335,16 @@
     "https://jyzyapi.com/provide/vod": {
       "name": "金鹰资源采集网",
       "api": "https://jyzyapi.com/provide/vod",
+      "detail": ""
+    },
+    "https://api.xiaojizy.live/provide/vod": {
+      "name": "小鸡资源",
+      "api": "https://api.xiaojizy.live/provide/vod",
+      "detail": "https://xiaojizy.live"
+    },
+    "https://xingba111.com/api.php/provide/vod": {
+      "name": "杏吧资源",
+      "api": "https://xingba111.com/api.php/provide/vod",
       "detail": ""
     },
     "https://www.gdlsp.com/api/json.php": {
