@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2027-01-01T01:51:38.529Z",
-  "generatedAtCST": "2027-01-01 09:51:38 CST",
+  "generatedAt": "2027-01-02T01:53:31.171Z",
+  "generatedAtCST": "2027-01-02 09:53:31 CST",
   "counts": {
-    "channels": 3029,
+    "channels": 3031,
     "groups": 43,
-    "m3u": 587071,
-    "m3uGz": 97599,
-    "txt": 243684
+    "m3u": 586522,
+    "m3uGz": 96905,
+    "txt": 242794
   },
   "groups": [
     "央视",
@@ -75,8 +75,8 @@
     {
       "name": "vbskycn",
       "ok": true,
-      "bytes": 71959,
-      "parsed": 304
+      "bytes": 72698,
+      "parsed": 309
     },
     {
       "name": "iptv-org",
@@ -87,8 +87,8 @@
     {
       "name": "hujingguang",
       "ok": true,
-      "bytes": 14489,
-      "parsed": 62
+      "bytes": 13240,
+      "parsed": 59
     },
     {
       "name": "fanmingming",
@@ -108,23 +108,19 @@
     "enabled": true,
     "ok": 0,
     "fail": 0,
-    "skipped": 3029,
+    "skipped": 3031,
     "dropped": 0,
     "fallbacks": 0,
-    "attempted": 1504,
-    "total": 3029,
+    "attempted": 1449,
+    "total": 3031,
     "failOpen": true
   },
   "lastGate": {
     "ok": true,
     "reasons": [],
-    "okCount": 3029
+    "okCount": 3031
   },
   "history": [
-    {
-      "date": "2026-12-25",
-      "count": 3033
-    },
     {
       "date": "2026-12-26",
       "count": 3029
@@ -148,6 +144,10 @@
     {
       "date": "2027-01-01",
       "count": 3029
+    },
+    {
+      "date": "2027-01-02",
+      "count": 3031
     }
   ]
 }
